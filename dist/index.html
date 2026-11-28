@@ -1,15 +1,508 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Writer · 白瓷纪元</title><style>
-*{box-sizing:border-box}body{margin:0;background:#e9e7e4;color:#373532;font-family:Georgia,'Songti SC',serif}button,select{font:inherit;cursor:pointer}button{border:0;background:none;color:inherit}#machine{height:100dvh;background:url(porcelain.png) center bottom/100% 100% no-repeat;overflow:hidden}body.old #machine{background-image:url(vintage.png)}#paper{position:absolute;inset:0 9% 34%;background:linear-gradient(100deg,#f9f8f4,#fffefa 50%,#f6f4ef);overflow:auto;scrollbar-width:none;padding:8vh 8% 22vh;box-shadow:0 12px 25px #0000000d}body.old #paper{background:linear-gradient(100deg,#e8d3ad,#f4e6ce 50%,#ecdbbd)}h1{font-size:clamp(28px,3vw,45px);font-weight:400;margin:0 0 40px;outline:none}textarea{display:block;resize:none;width:100%;min-height:190px;background:transparent;border:0;outline:none;color:inherit;font:clamp(18px,2vw,27px)/2.1 'Songti SC','Noto Serif CJK SC',Georgia,serif;letter-spacing:.06em;padding:0;overflow:hidden;caret-color:#9a7043}header,footer{position:fixed;z-index:3;left:25px;right:25px;display:flex;align-items:center;justify-content:space-between;font-size:14px}header{top:18px}footer{bottom:15px}header nav{display:flex;gap:16px;align-items:center;background:#ffffffc9;border-radius:22px;padding:8px 14px}body.old header,body.old footer{color:#ebd8ba}body.old header nav{background:#29231ee6}select{border:0;background:transparent;color:inherit}#lever{position:absolute;right:1%;top:70%;width:13%;height:8%;border-radius:35px;z-index:4;color:transparent;transform-origin:left center}#lever:focus-visible{outline:2px solid #ac8144;color:#45413b;background:#f8f5ec}.return #lever{animation:lever .4s}.return #paper{animation:feed .45s}.strike #machine{filter:brightness(.99)}@keyframes lever{50%{transform:rotate(-12deg)}}@keyframes feed{0%{transform:translate(10px,5px)}60%{transform:translate(-4px,-4px)}100%{transform:translate(0)}}#gate{position:fixed;inset:0;background:#f4f2edee;backdrop-filter:blur(16px);z-index:10;display:grid;place-content:center;text-align:center}#gate h2{font-size:48px;font-weight:400;letter-spacing:.12em;margin-bottom:10px}#gate p{color:#78736b;line-height:2}#start{background:#383b38;color:white;border-radius:40px;padding:16px 42px;margin:25px auto;font-size:17px}#notice{font-size:13px;color:#9c5440;max-width:360px}input{width:70px;accent-color:#98734a}.hidden{display:none!important}@media(max-width:650px){#paper{inset:0 5% 34%;padding:12vh 7% 18vh}header{left:14px;right:14px}header nav{gap:7px}#brand{display:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
-</style><div id="machine"><main id="paper"><h1 contenteditable="true" id="title" role="textbox" aria-label="作品标题">未来的来信</h1><textarea id="text" aria-label="正文" spellcheck="false" placeholder="写下第一句话……"></textarea></main><button id="lever" title="回车换行" aria-label="回车换行">换行</button></div><header><span id="brand">w r i t e r</span><nav><select id="theme" aria-label="主题"><option value="new">白瓷纪元</option><option value="old">旧日书房</option></select><button id="commit">存档</button><button id="history">版本</button><button id="export">导出</button><button id="exit" aria-label="退出全屏">⛶</button></nav></header><footer><span><button id="sound" aria-label="切换声音">◖♪</button> <input id="volume" aria-label="音量" type="range" min="0" max="100" value="35"></span><span id="status">已保存于本机</span><span id="count">0 字</span></footer><div id="gate"><h2>writer</h2><p>一张纸，一台机器。<br>把时间留给下一句话。</p><button id="start">进入全屏 · 开始写作</button><span id="notice"></span></div><script>
-const $=s=>document.querySelector(s), text=$('#text'),title=$('#title'),paper=$('#paper');let ctx,muted=false,composing=false,previousRows=0;const key='writer.draft.v1';try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){text.value=d.text;title.textContent=d.title;$('#theme').value=d.theme||'new'}}catch{}function theme(){document.body.classList.toggle('old',$('#theme').value==='old')}theme();function sound(kind='key'){if(muted)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain(),now=ctx.currentTime;o.type=kind==='return'?'triangle':'square';o.frequency.setValueAtTime(kind==='return'?1100:160+Math.random()*110,now);o.frequency.exponentialRampToValueAtTime(kind==='return'?330:55,now+.07);g.gain.setValueAtTime(Number($('#volume').value)/100*.045,now);g.gain.exponentialRampToValueAtTime(.0001,now+.13);o.connect(g).connect(ctx.destination);o.start();o.stop(now+.15)}catch{}}function carriage(){document.body.classList.remove('return');void document.body.offsetWidth;document.body.classList.add('return');sound('return');setTimeout(()=>document.body.classList.remove('return'),450)}function update(){text.style.height='0';text.style.height=text.scrollHeight+'px';$('#count').textContent=[...text.value.replace(/\s/g,'')].length+' 字';try{localStorage.setItem(key,JSON.stringify({title:title.textContent,text:text.value,theme:$('#theme').value}));$('#status').textContent='已保存于本机'}catch{$('#status').textContent='保存失败，请导出备份'}const before=text.value.slice(0,text.selectionStart),size=parseFloat(getComputedStyle(text).fontSize),cols=Math.max(1,Math.floor(text.clientWidth/(size*1.06)));const rows=before.split('\n').reduce((n,l)=>n+Math.max(1,Math.ceil([...l].length/cols)),0);if(rows>previousRows&&!composing)carriage();previousRows=rows;if(document.activeElement===text)paper.scrollTo({top:Math.max(0,title.offsetHeight+70+rows*size*2.1-paper.clientHeight*.75),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}text.addEventListener('compositionstart',()=>composing=true);text.addEventListener('compositionend',()=>{composing=false;sound();update()});text.addEventListener('input',()=>{if(!composing){sound();update()}});title.addEventListener('input',update);$('#theme').onchange=()=>{theme();update()};$('#lever').onmousedown=e=>e.preventDefault();$('#lever').onclick=()=>{const p=text.selectionStart;text.setRangeText('\n',p,text.selectionEnd,'end');text.focus();update()};$('#sound').onclick=()=>{$('#sound').textContent=(muted=!muted)?'静音':'◖♪'};$('#start').onclick=async()=>{try{if(window.webkit?.messageHandlers?.native){window.webkit.messageHandlers.native.postMessage('fullscreen')}else{await document.documentElement.requestFullscreen()};$('#gate').classList.add('hidden');text.focus();sound();update()}catch{$('#notice').textContent='此浏览器未允许全屏，请使用支持全屏的桌面浏览器。'}};document.addEventListener('fullscreenchange',()=>{$('#gate').classList.toggle('hidden',!!document.fullscreenElement);if(!document.fullscreenElement)update()});$('#exit').onclick=()=>{if(window.webkit?.messageHandlers?.native)window.webkit.messageHandlers.native.postMessage('exit');else document.exitFullscreen()};$('#export').onclick=()=>{const blob=new Blob([title.textContent+'\n\n'+text.value],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=(title.textContent||'未命名')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};update();window.addEventListener('resize',update);
+*{box-sizing:border-box}body{margin:0;background:#e9e7e4;color:#373532;font-family:Georgia,'Songti SC',serif}button,select{font:inherit;cursor:pointer}button{border:0;background:none;color:inherit}#machine{position:relative;height:100dvh;--scene:url(porcelain-clean.png);background:#e9e6e2;overflow:hidden}
+#machine::before{content:"";position:absolute;inset:0;background:var(--scene) center bottom/100% 100% no-repeat;clip-path:inset(57% 0 0)}body.old #machine{--scene:url(vintage-base.png);background:#292019}#paper{position:absolute;inset:0 9% 34%;background:linear-gradient(100deg,#f9f8f4,#fffefa 50%,#f6f4ef);overflow:auto;scrollbar-width:none;padding:0 8% var(--paper-edge);--paper-edge:clamp(10px,2vh,24px);overflow-anchor:none;box-shadow:0 12px 25px #0000000d}body.old #paper{background:linear-gradient(100deg,#e8d3ad,#f4e6ce 50%,#ecdbbd)}h1{font-size:clamp(28px,3vw,45px);font-weight:400;margin:0 0 20px;outline:none}#mechanism{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 0 7%);overflow:hidden}
+#flywheel,#drive,#pulse,#ribbon,#lever-bed,#return-lever,#platen,#platen span,#reverse-knob,#reverse-knob span{position:absolute;inset:0}
+#flywheel{clip-path:ellipse(7.2% 10.2% at 72.2% 86.7%)}
+#flywheel span,#drive span{position:absolute;inset:0;opacity:0;background:var(--scene) center bottom/100% 100% no-repeat}
+#flywheel span{transform-origin:72.2% 86.7%}
+#drive{clip-path:inset(79% 46.5% 9% 49%)}
+#pulse{opacity:0;background:radial-gradient(ellipse 2% 4% at 93.2% 85.5%,#ffc473b0,transparent)}
+body.old #flywheel,body.old #drive,body.old #pulse,body.old #lever-bed,body.old #return-lever{display:none}
+#ribbon,#typebar,#platen{display:none}
+body.old #ribbon,body.old #typebar,body.old #platen{display:block}
+#ribbon,#return-lever,#platen span,#reverse-knob span{opacity:0;background:var(--scene) center bottom/100% 100% no-repeat}
+#ribbon{clip-path:polygon(24% 75%,46% 70.7%,54% 70.7%,76% 75%,75% 78.1%,54% 74%,46% 74%,25% 78.1%);transform-origin:50% 82%}
+#typebar{position:absolute;left:49.55%;top:67.5%;width:.9%;height:16%;border-radius:2px 2px 1px 1px;opacity:0;transform-origin:50% 100%;background:linear-gradient(90deg,#49351e,#c7a675 32%,#775736 76%,#3d2b1b);box-shadow:1px 1px 3px #1b120a}
+#typebar::before{content:"";position:absolute;left:-22%;right:-22%;top:0;height:12%;border-radius:2px;background:linear-gradient(#c8aa7c,#66492f)}
+/* Replace the photographed lever's footprint with the surfaces behind the moving part. */
+#lever-bed{filter:blur(1px)}
+#lever-bed::before{
+ content:"";position:absolute;inset:0;
+ clip-path:polygon(79.8% 79.2%,81% 76.3%,83.8% 75.1%,88.7% 70.6%,90.8% 69.8%,97.9% 69.8%,99.5% 71%,99.85% 72.7%,99.8% 74.8%,98.8% 76.9%,91% 77.1%,87.8% 77%,85.4% 78.8%,83.2% 82.1%,81.8% 82.5%,80.3% 81.3%);
+ background:
+  linear-gradient(90deg,transparent 92%,#dedad7 97%),
+  linear-gradient(174deg,#35312e 70%,#5a534e 72%,#b5aaa1 73%,#f3efea 74.8%,#d8d0c9 78%,#e8e4df 83%);
+}
+#return-lever{opacity:1;transform-origin:82.3% 79.4%;clip-path:polygon(80.2% 79.2%,81.3% 76.6%,84% 75.4%,89% 70.9%,91% 70%,98% 70%,99.5% 72%,99.6% 74.6%,98.4% 76.6%,91% 76.8%,87.7% 76.6%,85.2% 78.4%,83% 81.9%,81.8% 82.1%,80.6% 81.1%)}
+#return-lever::after{
+ content:"";position:absolute;left:92.4%;right:2.85%;top:72.1%;height:2.55%;
+ border-radius:22%;background:linear-gradient(100deg,#dbd2cc,#dad1cb 53%,#d9cfc9);
+ filter:blur(.65px);
+}
+#platen{clip-path:ellipse(2.3% 9.5% at 96.3% 69.7%)}
+#reverse-knob{clip-path:ellipse(2.45% 7.8% at 3.45% 70.25%)}
+body.old #reverse-knob{clip-path:ellipse(2.25% 9.6% at 2.65% 69.8%)}
+.return #return-lever{animation:return-lever 330ms ease-in-out}
+.return #platen span{animation:platen-step 290ms ease-out}
+@keyframes return-lever{
+ 0%,100%{transform:rotate(0)}
+ 42%{transform:rotate(8deg)}
+ 82%{transform:rotate(.65deg)}
+}
+@keyframes platen-step{
+ 0%{opacity:0;transform:translateY(0)}
+ 20%{opacity:1}
+ 67%{opacity:.95;transform:translateY(-1.4%)}
+ 100%{opacity:0;transform:translateY(-1.65%)}
+}
+#writing{position:relative}
+#ink{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.ink-strike{position:absolute;white-space:pre;color:#37271c;animation:ink-strike 180ms ease-out both}
+@keyframes ink-strike{
+ 0%{opacity:0;transform:translateY(5px) scale(1.18);filter:blur(.65px)}
+ 26%{opacity:.95;transform:translateY(0) scale(.95);text-shadow:0 0 2px currentColor}
+ 53%{opacity:.65;transform:scale(1.035)}
+ 100%{opacity:0;transform:scale(1)}
+}textarea,#measure{display:block;width:100%;margin:0;white-space:pre-wrap;overflow-wrap:break-word;background:transparent;border:0;outline:none;color:inherit;font:clamp(18px,2vw,27px)/2.1 'Songti SC','Noto Serif CJK SC',Georgia,serif;letter-spacing:.06em;padding:0;overflow:hidden;caret-color:#9a7043}textarea{resize:none}#measure{position:absolute;top:0;left:0;visibility:hidden;pointer-events:none}#caret-row{font-size:0;line-height:0;vertical-align:top}body{--label-font:'Apple Chancery','Xingkai SC','Kaiti SC','Songti SC',serif}
+header,footer{position:fixed;z-index:3;font:16px/1.35 var(--label-font)}
+header button,header select,footer button{letter-spacing:.035em}
+header{top:16px;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#brand{font:25px/1 var(--label-font)}
+header nav{display:flex;gap:6px;align-items:center;background:#fffefa;border:1px solid #ded9d2;border-radius:24px;padding:3px 8px}
+header button,header select,footer button{min-height:32px;border-radius:16px;padding:0 8px}
+header button:hover,header select:hover,footer button:hover{background:#82766720}
+select{border:0;background:transparent;color:inherit}
+#exit{display:inline-grid;place-items:center}
+#exit svg{width:15px;height:15px}
+footer{bottom:0;left:0;right:0;min-height:46px;height:5.5dvh;padding:5px 24px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:#eeeae4;border-top:1px solid #d4ccc2;color:#423b34}
+#audio{display:flex;align-items:center;gap:4px}
+#status{text-align:center}
+#count{justify-self:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.old header{color:#f4e6ce}
+body.old header nav{background:#29231e;border-color:#5a4635}
+body.old footer{background:#29231e;border-color:#554333;color:#f4e6ce}
+#lever{position:absolute;right:1%;top:70%;width:13%;height:8%;border-radius:35px;z-index:4;color:transparent;transform-origin:left center}body.old #lever{top:40%;width:13%;height:10%}#lever:focus-visible{outline:2px solid #ac8144;outline-offset:3px}#gate{position:fixed;inset:0;background:#f4f2edee;backdrop-filter:blur(16px);z-index:10;display:grid;place-content:center;text-align:center}#gate h2{font:56px/1.1 var(--label-font);margin-bottom:10px}#gate p{color:#78736b;line-height:2}#start{background:#383b38;color:white;border-radius:40px;padding:16px 42px;margin:25px auto;font:19px/1.35 var(--label-font)}#notice{font-size:13px;color:#9c5440;max-width:360px}input{width:70px;accent-color:#98734a}.hidden{display:none!important}@media(max-width:650px){#paper{inset:0 5% 34%;padding-inline:7%}header{left:14px;right:14px}header nav{gap:2px;margin-left:auto}header button,header select{padding-inline:6px}#brand{display:none}footer{padding-inline:10px;gap:6px;font-size:14px}footer input{width:44px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+/* ── Redesign: the photographed machine and its own paper are the whole scene ── */
+#machine{background:#e9e6e2 var(--scene) center bottom/100% 100% no-repeat}
+body.old #machine{background:#1a130e var(--scene) center bottom/100% 100% no-repeat}
+#machine::before{display:none}
+body{--ui:'PingFang SC','Helvetica Neue',system-ui,sans-serif;--serif:'Songti SC','Noto Serif CJK SC',STSong,Georgia,serif;--label-font:var(--ui);--accent:#1f4e9c;--ink:#2b2d30;--chrome:#4a4d51;--hover:#2b2d3012}
+body.old{--label-font:var(--serif);--accent:#b5362a;--ink:#2b2018;--chrome:#3a2a1e;--hover:#2b201818}
+
+/* Writing column sits on the photographed sheet; older lines fade out toward the top. */
+#paper{inset:0 10% 43% 13.5%;background:none;box-shadow:none;padding:0 1% var(--paper-edge) 0;--paper-edge:clamp(6px,1.2vh,14px);color:var(--ink);-webkit-mask-image:linear-gradient(180deg,transparent 2%,#000 26%);mask-image:linear-gradient(180deg,transparent 2%,#000 26%)}
+body.old #paper{inset:0 21% 45% 21%;background:none;padding:0 0 var(--paper-edge)}
+h1{font:600 clamp(28px,2.9vw,44px)/1.4 var(--serif);letter-spacing:.08em;margin:0 0 .55em}
+body.old h1{text-align:center;letter-spacing:.16em}
+textarea,#measure{letter-spacing:.07em;caret-color:var(--accent)}
+textarea::selection{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+textarea::placeholder{color:color-mix(in srgb,var(--ink) 45%,transparent)}
+.ink-strike{color:var(--ink);animation:ink-strike 210ms ease-out both}
+@keyframes ink-strike{
+ 0%{opacity:.9;transform:scale(1.55);filter:blur(1.5px)}
+ 55%{opacity:.5;transform:scale(1);filter:blur(0)}
+ 100%{opacity:0;transform:scale(1)}
+}
+
+/* Chrome: quiet lettering on the page, gone while you type. */
+header,footer{font:400 13px/1.35 var(--label-font);letter-spacing:.12em;color:var(--chrome);transition:opacity .7s}
+body.quiet header,body.quiet footer{opacity:0}
+header{top:12px;left:22px;right:22px}
+body.old header{left:13%;right:13%;top:16px;color:var(--chrome);font-size:15px}
+#brand{font:300 15px/1 'Avenir Next','Helvetica Neue',sans-serif;letter-spacing:.36em}
+body.old #brand{font:italic 400 23px/1 Baskerville,'Baskerville Old Face',Georgia,serif;letter-spacing:.05em}
+header nav,body.old header nav{background:none;border:0;padding:0;gap:0}
+header button,footer button{min-height:40px;border-radius:20px;padding:0 13px;letter-spacing:inherit;transition:background-color .18s}
+header button:hover,footer button:hover{background:var(--hover)}
+header button:focus-visible,footer button:focus-visible,#start:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#theme{display:none}
+.th::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:.12em;background:var(--accent);opacity:0;transition:opacity .3s}
+.th[aria-pressed=true]{color:var(--ink)}
+.th[aria-pressed=true]::before{opacity:1}
+.sep{width:1px;height:15px;margin:0 8px;background:currentColor;opacity:.25}
+footer,body.old footer{background:none;border:0;height:auto;min-height:0;padding:0 22px 10px;display:flex;align-items:center;gap:14px;color:#55585c}
+body.old footer{color:#e9dab8;font-size:14px;text-shadow:0 1px 3px #000c}
+#status{margin-left:auto;text-align:right}
+#count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#odo{display:inline-flex;align-items:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#odo i{display:inline-block;height:1.35em;overflow:hidden;font-style:normal}
+#odo b{display:block;font-weight:400;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+#odo b span{display:block;height:1.35em}
+#odo em{font-style:normal;margin-left:.5em}
+input[type=range]{color:inherit;-webkit-appearance:none;appearance:none;width:64px;height:2px;border-radius:1px;background:currentColor;opacity:.55;accent-color:currentColor}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:currentColor}
+
+/* Save seal, pressed onto the sheet beside the writing line. */
+#seal{position:absolute;right:11.5%;bottom:49%;width:clamp(44px,4vw,60px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:2px solid var(--accent);box-shadow:inset 0 0 0 3px #f6f4f0,inset 0 0 0 4px var(--accent);color:var(--accent);font:600 clamp(20px,1.9vw,28px)/1 var(--serif);opacity:0;transform:rotate(-8deg);pointer-events:none;mix-blend-mode:multiply}
+body.old #seal{right:22%;border-radius:12%;border:0;box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 0 3px #f4e8ccbf;background:var(--accent);color:#f4e8cc}
+
+/* Title page: typed on the blank sheet, machine waiting underneath. */
+#gate{inset:0 0 42%;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink);transition:opacity .5s}
+#gate.hidden{display:grid!important;opacity:0;pointer-events:none}
+#gate h2{font:200 clamp(44px,4.6vw,68px)/1 'Avenir Next','Helvetica Neue',sans-serif;letter-spacing:.3em;padding-left:.3em;margin:0 0 22px}
+body.old #gate h2{font:italic 400 clamp(56px,6vw,88px)/1 Baskerville,'Baskerville Old Face',Georgia,serif;letter-spacing:.03em;padding:0}
+#gate p{font:400 clamp(15px,1.25vw,18px)/2 var(--serif);letter-spacing:.16em;color:color-mix(in srgb,var(--ink) 72%,transparent);margin:0}
+#start{background:var(--ink);color:#fcfbf8;border-radius:28px;padding:15px 38px;margin:30px auto 0;font:500 15px/1.35 var(--label-font);letter-spacing:.18em;box-shadow:0 14px 28px -12px #0009;transition:transform .15s}
+body.old #start{color:#f4e8cc;font-weight:600;font-size:16px}
+#start:active{transform:translateY(1px)}
+#notice{color:#9c5440;font:13px/1.6 var(--ui);margin-top:14px}
+body.gated #paper,body.gated footer{opacity:0}
+#paper{transition:opacity .4s}
+@media(max-width:650px){body.old header{left:14px;right:14px}}
+
+/* Vintage carriage lever: cut out of the photograph so it can swing on its hub. */
+#old-lever{display:none;position:absolute;left:75.662%;top:38.81%;width:24.338%;height:34.274%;background:url(vintage-lever.png) 0 0/100% 100% no-repeat;transform-origin:13.47% 86.18%}
+body.old #old-lever{display:block}
+.return #old-lever{animation:old-lever 430ms cubic-bezier(.3,.6,.3,1)}
+@keyframes old-lever{0%,100%{transform:rotate(0)}36%{transform:rotate(-9deg)}80%{transform:rotate(1.1deg)}}
+
+/* Real typewriter geometry: the print point is fixed above the type guide in the middle of the
+   machine. The sheet (title and text) travels left under it as you type and is thrown back on return. */
+#paper{inset:0 6% 41% 6.5%;padding:0 0 var(--paper-edge) 42.7vw;overflow-x:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 2%,#000 26%),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(180deg,transparent 2%,#000 26%),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+body.old #paper{inset:0 11.5% 42% 9.5%;padding:0 0 var(--paper-edge) 40.5vw}
+h1,#writing{width:46vw;will-change:transform}
+@media(prefers-reduced-motion:reduce){h1,#writing{transition:none!important}}
+
+/* Platen knobs: the silhouette stays put and only the knurled band rolls. Each layer is the
+   photograph itself, clipped to the ridges and faded toward the rim, shifted by whole ridge pitches
+   so the end frame is identical to the still image. */
+#platen{clip-path:inset(62.5% 2.1% 22.4% 95.65%);-webkit-mask-image:linear-gradient(180deg,transparent 62.5%,#000 66.5%,#000 73.5%,transparent 77.6%);mask-image:linear-gradient(180deg,transparent 62.5%,#000 66.5%,#000 73.5%,transparent 77.6%)}
+#reverse-knob{clip-path:inset(64.2% 96.5% 23.5% 1.2%);-webkit-mask-image:linear-gradient(180deg,transparent 64.2%,#000 67.5%,#000 73.5%,transparent 76.5%);mask-image:linear-gradient(180deg,transparent 64.2%,#000 67.5%,#000 73.5%,transparent 76.5%)}
+body.old #reverse-knob{clip-path:inset(62% 97.05% 22.9% .8%);-webkit-mask-image:linear-gradient(180deg,transparent 62%,#000 66%,#000 73%,transparent 77.1%);mask-image:linear-gradient(180deg,transparent 62%,#000 66%,#000 73%,transparent 77.1%)}
+.return #platen span{animation:none}
+</style><div id="machine"><div id="mechanism" aria-hidden="true"><span id="flywheel"><span></span></span><span id="drive"><span></span></span><span id="pulse"></span><span id="ribbon"></span><span id="typebar"></span><span id="lever-bed"></span><span id="return-lever"></span><span id="platen"><span></span></span><span id="old-lever"></span><span id="reverse-knob"><span></span></span></div><main id="paper"><h1 contenteditable="true" id="title" role="textbox" aria-label="作品标题">未来的来信</h1><div id="writing"><textarea id="text" aria-label="正文" spellcheck="false" placeholder="写下第一句话……"></textarea><div id="measure" aria-hidden="true"><span id="caret-row"></span></div><div id="ink" aria-hidden="true"></div></div></main><div id="seal" aria-hidden="true">存</div><button id="lever" aria-label="回车换行">换行</button></div><header><span id="brand">writer</span><nav><select id="theme" aria-label="主题"><option value="new">白瓷纪元</option><option value="old">旧日书房</option></select><button class="th" data-theme="new" aria-pressed="true">白瓷纪元</button><button class="th" data-theme="old" aria-pressed="false">旧日书房</button><span class="sep" aria-hidden="true"></span><button id="commit">存档</button><button id="history">版本</button><button id="export">导出</button><button id="exit" aria-label="退出全屏" title="退出全屏"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4V2m8 4h-4V2M2 10h4v4m8-4h-4v4"/></svg></button></nav></header><footer><span id="audio"><button id="sound" aria-label="静音" aria-pressed="false">声音</button> <input id="volume" aria-label="音量" type="range" min="0" max="100" value="35"></span><span id="status">已保存于本机</span><span id="count">0 字</span><span id="odo" aria-hidden="true"></span></footer><div id="gate"><h2>writer</h2><p>一张纸，一台机器。<br>把时间留给下一句话。</p><button id="start">进入全屏 · 开始写作</button><span id="notice"></span></div><script>
+const $=s=>document.querySelector(s), text=$('#text'),title=$('#title'),paper=$('#paper');let ctx,muted=false,composing=false;const key='writer.draft.v1';try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){text.value=d.text;text.setSelectionRange(text.value.length,text.value.length);title.textContent=d.title;$('#theme').value=d.theme||'new'}}catch{}function theme(){document.body.classList.toggle('old',$('#theme').value==='old')}theme();
+// Build the sounds from brief impacts and damped mechanical resonances.
+function typewriterSample(rate,kind,variation=1){
+ const sample=new Float32Array(Math.ceil(rate*(kind==='return'?.43:.10)));
+ function impact(start,decay,level,tones){
+  const first=Math.round(start*rate);
+  const length=Math.min(sample.length-first,Math.ceil(decay*rate*8));
+  let previousNoise=0;
+  for(let i=0;i<length;i++){
+   const time=i/rate, noise=Math.random()*2-1;
+   const click=(noise-previousNoise*.72)*Math.exp(-time/(decay*.28));
+   const metal=tones.reduce((sum,[frequency,weight])=>sum+weight*Math.sin(2*Math.PI*frequency*variation*time),0);
+   sample[first+i]+=level*(click*.45+metal*Math.exp(-time/decay));
+   previousNoise=noise;
+  }
+ }
+ if(kind==='return'){
+  const feedDuration=.18, bellStart=.14;
+  const smoothing=1-Math.exp(-2*Math.PI*900/rate);
+  let friction=0;
+  // Shape the roller noise as one continuous movement.
+  for(let i=0;i<Math.round(rate*feedDuration);i++){
+   const t=i/rate, progress=t/feedDuration;
+   friction+=smoothing*(Math.random()*2-1-friction);
+   const motion=Math.sin(Math.PI*progress)**1.5;
+   const ridges=.84+.16*Math.cos(2*Math.PI*(56*progress-19*progress**2));
+   sample[i]+=.29*motion*ridges*friction;
+  }
+  impact(.176,.014,.27,[[185,.70],[390,.28],[850,.08]]);
+  for(let i=Math.ceil(bellStart*rate);i<sample.length;i++){
+   const t=i/rate-bellStart;
+   const fade=Math.min(1,t/.005,(sample.length-i)/(.035*rate));
+   sample[i]+=fade*(.070*Math.sin(2*Math.PI*1120*t)*Math.exp(-t/.063)
+    +.018*Math.sin(2*Math.PI*2075*t)*Math.exp(-t/.030));
+  }
+ }else{
+  const heavy=kind==='backspace';
+  impact(0,.006,.54,[[heavy?250:395,.55],[heavy?860:1270,.26],[2420,.21]]);
+  impact(.005,.003,.34,[[820,.32],[2150,.48],[3600,.16]]);
+  impact(.035,.005,.19,[[337,.55],[1300,.26],[2250,.13]]);
+ }
+ return sample;
+}
+
+let audioOutput, soundBank;
+function initAudio(){
+ if(!ctx){
+  ctx=new(window.AudioContext||window.webkitAudioContext)();
+  audioOutput=ctx.createGain();
+  audioOutput.connect(ctx.destination);
+ }
+ if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+}
+
+function sound(kind='key'){
+ if(muted || Number($('#volume').value)===0)return;
+ try{
+  initAudio();
+  soundBank??=new Map();
+  if(!soundBank.has(kind)){
+   const variations=kind==='key'?[.90,.95,1,1.04,1.09]:[1];
+   soundBank.set(kind,variations.map(variation=>{
+    const sample=typewriterSample(ctx.sampleRate,kind,variation);
+    const buffer=ctx.createBuffer(1,sample.length,ctx.sampleRate);
+    buffer.copyToChannel(sample,0);
+    return buffer;
+   }));
+  }
+  const buffers=soundBank.get(kind), source=ctx.createBufferSource();
+  source.buffer=buffers[Math.floor(Math.random()*buffers.length)];
+  audioOutput.gain.setTargetAtTime(Number($('#volume').value)/100,ctx.currentTime,.003);
+  source.connect(audioOutput);
+  source.start();
+ }catch{}
+}
+function carriage(){document.body.classList.remove('return');void document.body.offsetWidth;document.body.classList.add('return');sound('return');clearTimeout(carriageTimer);carriageTimer=setTimeout(()=>document.body.classList.remove('return'),450)}const measure=$('#measure'), caretRow=$('#caret-row'), writing=$('#writing');
+const beforeCaret=document.createTextNode(''), afterCaret=document.createTextNode('');
+measure.prepend(beforeCaret);
+measure.append(afterCaret);
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let scrollTarget=0, selectionFrame, carriageTimer, browsingPaper=false;
+
+function alignWritingLine(advance=false,explicitReturn=false,retract=false){
+ const lineHeight=parseFloat(getComputedStyle(text).lineHeight);
+ const bottomPadding=parseFloat(getComputedStyle(paper).paddingBottom);
+ const titleHeight=title.offsetHeight+parseFloat(getComputedStyle(title).marginBottom);
+ paper.style.paddingTop=Math.max(0,paper.clientHeight-bottomPadding-lineHeight-titleHeight)+'px';
+
+ // Match the textarea’s wrapping, including proportional text and Chinese punctuation.
+ const caret=text.selectionDirection==='backward'?text.selectionStart:text.selectionEnd;
+ beforeCaret.data=text.value.slice(0,caret);
+ afterCaret.data=text.value.slice(caret)+(text.value.endsWith('\n') || !text.value?'\u200b':'');
+ text.style.height=Math.ceil(measure.getBoundingClientRect().height)+'px';
+ const target=Math.max(0,Math.ceil(writing.offsetTop+caretRow.offsetTop+lineHeight+bottomPadding-paper.clientHeight));
+ const rolling=advance && target>scrollTarget && !composing;
+ if(rolling || explicitReturn)carriage();
+ if(target===scrollTarget && !(advance && browsingPaper))return;
+ browsingPaper=false;
+ scrollTarget=target;
+ paper.scrollTo({top:target,behavior:(rolling || retract) && !reducedMotion.matches?'smooth':'instant'});
+}
+
+function update(advance=false,explicitReturn=false,retract=false){
+ alignWritingLine(advance===true,explicitReturn,retract);
+ $('#count').textContent=[...text.value.replace(/\s/g,'')].length+' 字';
+ try{
+  localStorage.setItem(key,JSON.stringify({title:title.textContent,text:text.value,theme:$('#theme').value}));
+  $('#status').textContent='已保存于本机';
+ }catch{$('#status').textContent='保存失败，请导出备份'}
+}
+const ink=$('#ink'), flywheel=$('#flywheel span'), drive=$('#drive span'), pulse=$('#pulse');
+const ribbon=$('#ribbon'), typebar=$('#typebar'), reverseKnob=$('#reverse-knob span');
+const segmenter=new Intl.Segmenter('zh-CN',{granularity:'grapheme'});
+let strikes=[], lastImprint, reverseStep;
+
+function retractMechanism(){
+ if(reducedMotion.matches)return;
+ reverseStep?.cancel();
+ reverseStep=reverseKnob.animate([
+  {opacity:0,transform:'translateY(0)'},
+  {opacity:1,transform:'translateY(.45dvh)',offset:.22},
+  {opacity:1,transform:'translateY(1.35dvh)',offset:.53},
+  {opacity:0,transform:'translateY(1.55dvh)'}
+ ],{duration:165,easing:'ease-out'});
+}
+
+function strikeMechanism(){
+ for(const animation of strikes)animation.cancel();
+ if(document.body.classList.contains('old')){
+  strikes=[
+   typebar.animate([
+    {opacity:0,transform:'translateY(3dvh) scaleY(.58)'},
+    {opacity:1,transform:'translateY(-2dvh) scaleY(1)',offset:.30},
+    {opacity:1,transform:'translateY(.5dvh) scaleY(.72)',offset:.60},
+    {opacity:0,transform:'translateY(3dvh) scaleY(.58)'}
+   ],{duration:165,easing:'cubic-bezier(.24,.69,.37,1)'}),
+   ribbon.animate([
+    {opacity:0,transform:'scaleY(1)'},
+    {opacity:1,transform:'translateY(-.7dvh) scaleY(1.08)',offset:.30},
+    {opacity:.72,transform:'translateY(.25dvh)',offset:.66},
+    {opacity:0,transform:'scaleY(1)'}
+   ],{duration:175,easing:'ease-out'})
+  ];
+  return;
+ }
+ strikes=[
+  flywheel.animate([
+   {opacity:0,transform:'rotate(0deg)'},
+   {opacity:.92,transform:'rotate(7deg)',offset:.27},
+   {opacity:0,transform:'rotate(13deg)'}
+  ],{duration:170,easing:'ease-out'}),
+  drive.animate([
+   {opacity:0,transform:'translateY(0px)'},
+   {opacity:1,transform:'translateY(-5px)',offset:.32},
+   {opacity:0,transform:'translateY(0px)'}
+  ],{duration:145,easing:'ease-out'}),
+  pulse.animate([{opacity:0},{opacity:.85,offset:.22},{opacity:0}],{duration:190})
+ ];
+}
+
+function imprint(inserted=''){
+ if(reducedMotion.matches)return;
+ strikeMechanism();
+ const end=beforeCaret.length;
+ if(!inserted || !beforeCaret.data.endsWith(inserted))return;
+ const start=end-inserted.length;
+ // Large pastes get a brief imprint on their final few characters.
+ const tail=inserted.slice(-96);
+ const glyphs=[...segmenter.segment(tail)].slice(-8);
+ const origin=writing.getBoundingClientRect(), font=getComputedStyle(text);
+ const range=document.createRange();
+ for(const {segment,index} of glyphs){
+  if(!segment.trim())continue;
+  const offset=start+inserted.length-tail.length+index;
+  range.setStart(beforeCaret,offset);
+  range.setEnd(beforeCaret,offset+segment.length);
+  const rect=range.getBoundingClientRect();
+  const stamp=document.createElement('span');
+  stamp.className='ink-strike';
+  stamp.textContent=segment;
+  stamp.style.font=font.font;
+  stamp.style.letterSpacing=font.letterSpacing;
+  stamp.style.left=rect.left-origin.left+'px';
+  stamp.style.top=rect.top-origin.top+(rect.height-parseFloat(font.lineHeight))/2+'px';
+  stamp.addEventListener('animationend',()=>stamp.remove(),{once:true});
+  // Also clear the stamp if the motion preference changes during the animation.
+  setTimeout(()=>stamp.remove(),220);
+  ink.append(stamp);
+ }
+}
+
+paper.addEventListener('wheel',()=>{browsingPaper=true},{passive:true});
+text.addEventListener('compositionstart',()=>{composing=true;lastImprint=null});
+text.addEventListener('compositionend',event=>{
+ composing=false;
+ update(true);
+ if(!event.data)return;
+ sound();
+ imprint(event.data);
+ changed();
+ lastImprint={value:text.value,data:event.data};
+});
+text.addEventListener('input',event=>{
+ if(composing || event.isComposing){alignWritingLine();return}
+ const alreadyPrinted=lastImprint?.value===text.value && lastImprint?.data===event.data;
+ lastImprint=null;
+ const retract=event.inputType.startsWith('delete') || event.inputType==='historyUndo';
+ const lineBreak=event.data==='\n' || ['insertLineBreak','insertParagraph'].includes(event.inputType);
+ if(!alreadyPrinted && !lineBreak){
+  sound(retract?'backspace':'key');
+ }
+ update(!retract,lineBreak,retract);
+ if(retract)retractMechanism();
+ else if(!alreadyPrinted && !lineBreak)imprint(event.data);
+});
+document.addEventListener('selectionchange',()=>{
+ if(document.activeElement!==text)return;
+ cancelAnimationFrame(selectionFrame);
+ selectionFrame=requestAnimationFrame(()=>alignWritingLine());
+});
+title.addEventListener('input',()=>update());
+$('#theme').onchange=()=>{theme();update()};
+$('#lever').onmousedown=e=>e.preventDefault();
+$('#lever').onclick=()=>{
+ text.setRangeText('\n',text.selectionStart,text.selectionEnd,'end');
+ text.focus({preventScroll:true});
+ update(true,true);
+};
+$('#sound').onclick=()=>{muted=!muted;$('#sound').setAttribute('aria-pressed',String(muted));$('#sound').textContent=muted?'已静音':'声音';if(audioOutput)audioOutput.gain.setTargetAtTime(muted?0:Number($('#volume').value)/100,ctx.currentTime,.003)};$('#volume').oninput=()=>{if(audioOutput && !muted)audioOutput.gain.setTargetAtTime(Number($('#volume').value)/100,ctx.currentTime,.003)};$('#start').onclick=async()=>{try{if(window.webkit?.messageHandlers?.native){window.webkit.messageHandlers.native.postMessage('fullscreen')}else{await document.documentElement.requestFullscreen()};$('#gate').classList.add('hidden');text.focus({preventScroll:true});try{initAudio()}catch{}update()}catch{$('#notice').textContent='此浏览器未允许全屏，请使用支持全屏的桌面浏览器。'}};document.addEventListener('fullscreenchange',()=>{$('#gate').classList.toggle('hidden',!!document.fullscreenElement);if(!document.fullscreenElement)update()});$('#exit').onclick=()=>{if(window.webkit?.messageHandlers?.native)window.webkit.messageHandlers.native.postMessage('exit');else document.exitFullscreen()};$('#export').onclick=()=>{const blob=new Blob([title.textContent+'\n\n'+text.value],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=(title.textContent||'未命名')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};update();window.addEventListener('resize',update);
 
 let saveTimer,ready=false,saving=Promise.resolve();
 const snapshot=()=>({title:title.textContent,text:text.value,theme:$('#theme').value});
-async function saveRemote(){if(!ready)return;const d=snapshot();saving=saving.catch(()=>{}).then(async()=>{const r=await fetch('/api/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw Error();$('#status').textContent='已保存 · 停笔10分钟后存档'});return saving}
+async function saveRemote(){if(!ready)return;const d=snapshot();saving=saving.catch(()=>{}).then(async()=>{const r=await fetch('/api/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw Error();$('#status').textContent='已保存'});return saving}
 function changed(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveRemote().catch(()=>$('#status').textContent='本地服务未连接，草稿保留在浏览器'),500)}
 text.addEventListener('input',changed);title.addEventListener('input',changed);$('#theme').addEventListener('change',changed);$('#lever').addEventListener('click',changed);
 $('#commit').onclick=async()=>{const b=$('#commit');b.disabled=true;clearTimeout(saveTimer);try{await saveRemote();const r=await fetch('/api/commit',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const d=await r.json();if(!r.ok)throw Error();$('#status').textContent=d.unchanged?'没有新改动':('已存档 '+d.hash+(d.ai?' · AI总结':'')+(d.warning?' · '+d.warning:''))}catch{$('#status').textContent='存档失败，请检查本地服务'}finally{b.disabled=false}};
 $('#history').onclick=async()=>{try{const r=await fetch('/api/history');if(!r.ok)throw Error();const d=await r.json();alert(d.history||'还没有版本，点击“存档”建立第一个版本。')}catch{alert('请通过本地服务打开 Writer。')}};
-(async()=>{try{const r=await fetch('/api/draft');if(!r.ok)throw Error();const d=await r.json();if(d.draft){text.value=d.draft.text;title.textContent=d.draft.title;$('#theme').value=d.draft.theme||'new';theme();update()}ready=true;$('#status').textContent=d.ai?'Git就绪 · AI总结已配置':'Git就绪'}catch{$('#status').textContent='浏览器草稿 · 启动本地服务可用Git'}})();
+(async()=>{try{const r=await fetch('/api/draft');if(!r.ok)throw Error();const d=await r.json();if(d.draft){text.value=d.draft.text;text.setSelectionRange(text.value.length,text.value.length);title.textContent=d.draft.title;$('#theme').value=d.draft.theme||'new';theme();update()}ready=true;$('#status').textContent=d.ai?'Git就绪 · AI总结已配置':'Git就绪'}catch{$('#status').textContent='浏览器草稿 · 启动本地服务可用Git'}})();
 window.addEventListener('pagehide',()=>{if(ready)fetch('/api/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot()),keepalive:true}).catch(()=>{})});
+
+// ── Redesign interactions ──
+(()=>{
+ const body=document.body, gate=$('#gate'), seal=$('#seal'), odo=$('#odo'), count=$('#count'), status=$('#status'), machine=$('#machine');
+ const calm=()=>reducedMotion.matches;
+
+ // Chrome steps aside after a few keystrokes and returns with the pointer.
+ let typed=0;
+ text.addEventListener('input',()=>{if(++typed>=3)body.classList.add('quiet')});
+ addEventListener('mousemove',()=>{typed=0;body.classList.remove('quiet')});
+
+ // Theme buttons drive the original select; the scene dips out and back while it swaps.
+ const themeSelect=$('#theme'), themeButtons=[...document.querySelectorAll('.th')];
+ const markTheme=()=>themeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===themeSelect.value)));
+ for(const b of themeButtons)b.onclick=async()=>{
+  if(b.dataset.theme===themeSelect.value)return;
+  if(!calm())await machine.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'}).finished;
+  themeSelect.value=b.dataset.theme;
+  themeSelect.dispatchEvent(new Event('change'));
+  markTheme();
+  if(!calm())machine.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out',fill:'forwards'});
+  feedIn();
+ };
+ new MutationObserver(markTheme).observe(body,{attributes:true,attributeFilter:['class']});
+ markTheme();
+
+ // Word count as rolling drums.
+ odo.innerHTML='<i><b></b></i>'.repeat(5)+'<em>字</em>';
+ const drums=[...odo.querySelectorAll('b')];
+ for(const d of drums)d.innerHTML=[...'0123456789'].map(n=>`<span>${n}</span>`).join('');
+ const roll=()=>{
+  const digits=String(Math.min(parseInt(count.textContent)||0,99999)).padStart(5,'0');
+  drums.forEach((d,i)=>{d.style.transform=`translateY(${-digits[i]*10}%)`});
+ };
+ new MutationObserver(roll).observe(count,{childList:true,characterData:true,subtree:true});
+ roll();
+
+ // The sheet feeds up from the platen when writing starts.
+ function feedIn(){
+  if(calm()||window.__still)return;
+  paper.animate([{transform:'translateY(38%)',opacity:0},{opacity:1,offset:.5},{transform:'none',opacity:1}],{duration:950,easing:'cubic-bezier(.2,.9,.25,1)'});
+  carriage();
+ }
+ const gated=()=>{
+  const on=!gate.classList.contains('hidden');
+  if(body.classList.contains('gated')&&!on)feedIn();
+  body.classList.toggle('gated',on);
+ };
+ new MutationObserver(gated).observe(gate,{attributes:true,attributeFilter:['class']});
+ body.classList.toggle('gated',!gate.classList.contains('hidden'));
+
+ // Carriage travel: keep the caret on the fixed print point by moving the sheet instead.
+ // A long move back toward the margin is a carriage return and gets the slow throw.
+ const sheet=[title,writing];
+ let carriageX=null;
+ function placeCarriage(){
+  const x=caretRow.offsetLeft;
+  paper.scrollLeft=0;
+  if(x===carriageX)return;
+  const thrown=carriageX!==null&&x<carriageX-60;
+  for(const el of sheet){
+   el.style.transition=carriageX===null?'none':`transform ${thrown?420:90}ms ${thrown?'cubic-bezier(.45,0,.2,1)':'cubic-bezier(.3,.8,.4,1)'}`;
+   el.style.transform=`translateX(${-x}px)`;
+  }
+  carriageX=x;
+ }
+ const laterCarriage=()=>requestAnimationFrame(()=>requestAnimationFrame(placeCarriage));
+ text.addEventListener('input',placeCarriage);
+ text.addEventListener('compositionend',laterCarriage);
+ document.addEventListener('selectionchange',laterCarriage);
+ addEventListener('resize',laterCarriage);
+ paper.addEventListener('scroll',()=>{if(paper.scrollLeft)paper.scrollLeft=0});
+ $('#lever').addEventListener('click',laterCarriage);
+ new MutationObserver(laterCarriage).observe(body,{attributes:true,attributeFilter:['class']});
+ placeCarriage();
+
+ // Line feed turns the platen: the knurling rolls upward by whole ridges, the knob outline never moves.
+ // (Backspace no longer nudges a knob — on a real machine it only steps the carriage back.)
+ const knobs=[$('#platen span'),$('#reverse-knob span')];
+ const rollKnobs=ridges=>{
+  if(calm())return;
+  const pitch=body.classList.contains('old')?.870:.5716;
+  for(const knob of knobs)knob.animate(
+   [{opacity:1,transform:'translateY(0)'},{opacity:1,transform:`translateY(${-ridges*pitch}%)`}],
+   {duration:110*ridges,easing:'cubic-bezier(.35,.1,.3,1)'});
+ };
+ const originalCarriage=carriage;
+ carriage=function(){originalCarriage();rollKnobs(3)};
+ retractMechanism=function(){};
+
+ // A seal is pressed onto the page when a version is archived.
+ window.stampSeal=()=>{
+  if(calm())return;
+  const tilt=getComputedStyle(seal).transform;
+  seal.animate([
+   {opacity:0,transform:tilt+' scale(1.6)'},
+   {opacity:.95,transform:tilt+' scale(.94)',offset:.08},
+   {opacity:.9,transform:tilt+' scale(1)',offset:.14},
+   {opacity:.9,transform:tilt+' scale(1)',offset:.8},
+   {opacity:0,transform:tilt+' scale(1)'}
+  ],{duration:2800,easing:'ease-out'});
+ };
+ new MutationObserver(()=>{if(status.textContent.startsWith('已存档'))stampSeal()}).observe(status,{childList:true,characterData:true,subtree:true});
+})();
 </script></html>
