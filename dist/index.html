@@ -168,16 +168,20 @@ body.old #prefs{background:#f1e4c8}
 #prefs::backdrop{background:#0000004d}
 #prefs h3{margin:0 0 8px;font:600 19px/1.4 var(--serif);letter-spacing:.12em}
 #prefs p{margin:0;color:color-mix(in srgb,var(--ink) 72%,transparent)}
-#remote{display:block;width:100%;margin:18px 0 8px;padding:11px 12px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:8px;background:#ffffff80;color:var(--ink);font:13px/1.4 'SF Mono',Menlo,monospace;letter-spacing:0;outline:none}
-#remote:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
-#remote-note{min-height:1.7em;font-size:13px}
+#prefs h3~h3{margin-top:26px;padding-top:22px;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+#prefs .field{display:flex;gap:8px;align-items:center;margin:18px 0 8px}
+#prefs .field input{margin:0}
+#prefs input{display:block;width:100%;flex:1;min-width:0;margin:18px 0 8px;padding:11px 12px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:8px;background:#ffffff80;color:var(--ink);font:13px/1.4 'SF Mono',Menlo,monospace;letter-spacing:0;outline:none}
+#prefs input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+#prefs .note{min-height:1.7em;font-size:13px}
 #prefs .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 #prefs button{min-height:40px;padding:0 18px;border-radius:20px;font:inherit;letter-spacing:.12em;color:var(--chrome)}
 #prefs button:hover{background:var(--hover)}
 #prefs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#remote-save{background:var(--ink)!important;color:#fcfbf8!important}
-#remote-save:disabled{opacity:.5}
-</style><div id="machine"><div id="mechanism" aria-hidden="true"><span id="flywheel"><span></span></span><span id="drive"><span></span></span><span id="pulse"></span><span id="ribbon"></span><span id="typebar"></span><span id="lever-bed"></span><span id="return-lever"></span><span id="platen"><span></span></span><span id="old-lever"></span><span id="reverse-knob"><span></span></span></div><main id="paper"><h1 contenteditable="true" id="title" role="textbox" aria-label="作品标题">未来的来信</h1><div id="writing"><textarea id="text" aria-label="正文" spellcheck="false" placeholder="写下第一句话……"></textarea><div id="measure" aria-hidden="true"><span id="caret-row"></span></div><div id="ink" aria-hidden="true"></div></div></main><div id="seal" aria-hidden="true">存</div><button id="lever" aria-label="回车换行">换行</button></div><header><span id="brand">writer</span><nav><select id="theme" aria-label="主题"><option value="new">白瓷纪元</option><option value="old">旧日书房</option></select><button class="th" data-theme="new" aria-pressed="true">白瓷纪元</button><button class="th" data-theme="old" aria-pressed="false">旧日书房</button><span class="sep" aria-hidden="true"></span><button id="commit">存档</button><button id="history">版本</button><button id="export">导出</button><button id="settings">设置</button><button id="exit" aria-label="退出全屏" title="退出全屏"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4V2m8 4h-4V2M2 10h4v4m8-4h-4v4"/></svg></button></nav></header><footer><span id="audio"><button id="sound" aria-label="静音" aria-pressed="false">声音</button> <input id="volume" aria-label="音量" type="range" min="0" max="100" value="35"></span><span id="status">已保存于本机</span><span id="count">0 字</span><span id="odo" aria-hidden="true"></span></footer><div id="gate"><h2>writer</h2><p>一张纸，一台机器。<br>把时间留给下一句话。</p><button id="start">进入全屏 · 开始写作</button><span id="notice"></span></div><dialog id="prefs"><form method="dialog"><h3>稿件远程仓库</h3><p>填写后，每次存档都会把稿件推送到这个 Git 地址。留空则只保存在本机。</p><input id="remote" type="text" aria-label="远程 Git 地址" placeholder="git@github.com:you/manuscripts.git" spellcheck="false" autocomplete="off"><p id="remote-note" role="status"></p><div class="row"><button id="prefs-close" value="cancel">关闭</button><button id="remote-save" type="button">保存并推送</button></div></form></dialog><script>
+#prefs .primary{background:var(--ink)!important;color:#fcfbf8!important}
+#prefs .primary:disabled{opacity:.5}
+#folder-pick{flex:none;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent)}
+</style><div id="machine"><div id="mechanism" aria-hidden="true"><span id="flywheel"><span></span></span><span id="drive"><span></span></span><span id="pulse"></span><span id="ribbon"></span><span id="typebar"></span><span id="lever-bed"></span><span id="return-lever"></span><span id="platen"><span></span></span><span id="old-lever"></span><span id="reverse-knob"><span></span></span></div><main id="paper"><h1 contenteditable="true" id="title" role="textbox" aria-label="作品标题">未来的来信</h1><div id="writing"><textarea id="text" aria-label="正文" spellcheck="false" placeholder="写下第一句话……"></textarea><div id="measure" aria-hidden="true"><span id="caret-row"></span></div><div id="ink" aria-hidden="true"></div></div></main><div id="seal" aria-hidden="true">存</div><button id="lever" aria-label="回车换行">换行</button></div><header><span id="brand">writer</span><nav><select id="theme" aria-label="主题"><option value="new">白瓷纪元</option><option value="old">旧日书房</option></select><button class="th" data-theme="new" aria-pressed="true">白瓷纪元</button><button class="th" data-theme="old" aria-pressed="false">旧日书房</button><span class="sep" aria-hidden="true"></span><button id="commit">存档</button><button id="history">版本</button><button id="export">导出</button><button id="settings">设置</button><button id="exit" aria-label="退出全屏" title="退出全屏"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4V2m8 4h-4V2M2 10h4v4m8-4h-4v4"/></svg></button></nav></header><footer><span id="audio"><button id="sound" aria-label="静音" aria-pressed="false">声音</button> <input id="volume" aria-label="音量" type="range" min="0" max="100" value="35"></span><span id="status">已保存于本机</span><span id="count">0 字</span><span id="odo" aria-hidden="true"></span></footer><div id="gate"><h2>writer</h2><p>一张纸，一台机器。<br>把时间留给下一句话。</p><button id="start">进入全屏 · 开始写作</button><span id="notice"></span></div><dialog id="prefs"><form method="dialog"><h3>稿件保存位置</h3><p>稿件和它的版本历史都保存在这个文件夹。换到一个新文件夹时，现有稿件和历史会一起复制过去，原文件夹不会被删除。</p><div class="field"><input id="folder" type="text" aria-label="稿件文件夹路径" placeholder="~/Documents/我的稿件" spellcheck="false" autocomplete="off"><button id="folder-pick" type="button">选择…</button></div><p id="folder-note" class="note" role="status"></p><div class="row"><button id="folder-save" class="primary" type="button">使用这个文件夹</button></div><h3>稿件远程仓库</h3><p>填写后，每次存档都会把稿件推送到这个 Git 地址。留空则只保存在本机。</p><input id="remote" type="text" aria-label="远程 Git 地址" placeholder="git@github.com:you/manuscripts.git" spellcheck="false" autocomplete="off"><p id="remote-note" class="note" role="status"></p><div class="row"><button id="prefs-close" value="cancel">关闭</button><button id="remote-save" class="primary" type="button">保存并推送</button></div></form></dialog><script>
 const $=s=>document.querySelector(s), text=$('#text'),title=$('#title'),paper=$('#paper');let ctx,muted=false,composing=false;const key='writer.draft.v1';try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){text.value=d.text;text.setSelectionRange(text.value.length,text.value.length);title.textContent=d.title;$('#theme').value=d.theme||'new'}}catch{}function theme(){document.body.classList.toggle('old',$('#theme').value==='old')}theme();
 // Build the sounds from brief impacts and damped mechanical resonances.
 function typewriterSample(rate,kind,variation=1){
@@ -511,10 +515,35 @@ window.addEventListener('pagehide',()=>{if(ready)fetch('/api/draft',{method:'POS
  // Settings: the manuscript repository's remote address.
  const prefs=$('#prefs'), remote=$('#remote'), remoteNote=$('#remote-note'), remoteSave=$('#remote-save');
  $('#settings').onclick=async()=>{
-  remoteNote.textContent='';
+  remoteNote.textContent=folderNote.textContent='';
   prefs.showModal();
-  try{const r=await fetch('/api/remote');if(!r.ok)throw Error();remote.value=(await r.json()).url||''}
-  catch{remoteNote.textContent='请通过本地服务打开 Writer。'}
+  try{
+   const [f,r]=await Promise.all([fetch('/api/folder'),fetch('/api/remote')]);
+   if(!f.ok||!r.ok)throw Error();
+   folder.value=(await f.json()).dir||'';remote.value=(await r.json()).url||'';
+  }catch{folderNote.textContent='请通过本地服务打开 Writer。'}
+ };
+ // Manuscript folder: typed, or picked with the system folder panel in the Mac app.
+ const folder=$('#folder'), folderNote=$('#folder-note'), folderSave=$('#folder-save'), folderPick=$('#folder-pick');
+ if(window.webkit?.messageHandlers?.native){
+  folderPick.onclick=()=>window.webkit.messageHandlers.native.postMessage('chooseFolder');
+  window.folderChosen=dir=>{folder.value=dir;folderNote.textContent=''};
+ }else folderPick.hidden=true;
+ folderSave.onclick=async()=>{
+  folderSave.disabled=true;folderNote.textContent='正在切换…';
+  try{
+   await saveRemote();
+   const r=await fetch('/api/folder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dir:folder.value.trim()})});
+   const d=await r.json();
+   folderNote.textContent=d.error||d.message;
+   if(!r.ok)return;
+   folder.value=d.dir;
+   // Show whatever manuscript lives in the folder now, and that folder's own remote.
+   const draft=(await (await fetch('/api/draft')).json()).draft;
+   if(draft){text.value=draft.text;title.textContent=draft.title;text.setSelectionRange(text.value.length,text.value.length);update()}
+   remote.value=(await (await fetch('/api/remote')).json()).url||'';
+  }catch{folderNote.textContent='切换失败，请检查本地服务'}
+  finally{folderSave.disabled=false}
  };
  remoteSave.onclick=async()=>{
   remoteSave.disabled=true;remoteNote.textContent='正在连接…';

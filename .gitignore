@@ -2,3 +2,4 @@ manuscripts/
 .env
 *.log
 build/
+writer-config.json
