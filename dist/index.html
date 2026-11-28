@@ -161,7 +161,23 @@ h1,#writing{width:46vw;will-change:transform}
 #reverse-knob{clip-path:inset(64.2% 96.5% 23.5% 1.2%);-webkit-mask-image:linear-gradient(180deg,transparent 64.2%,#000 67.5%,#000 73.5%,transparent 76.5%);mask-image:linear-gradient(180deg,transparent 64.2%,#000 67.5%,#000 73.5%,transparent 76.5%)}
 body.old #reverse-knob{clip-path:inset(62% 97.05% 22.9% .8%);-webkit-mask-image:linear-gradient(180deg,transparent 62%,#000 66%,#000 73%,transparent 77.1%);mask-image:linear-gradient(180deg,transparent 62%,#000 66%,#000 73%,transparent 77.1%)}
 .return #platen span{animation:none}
-</style><div id="machine"><div id="mechanism" aria-hidden="true"><span id="flywheel"><span></span></span><span id="drive"><span></span></span><span id="pulse"></span><span id="ribbon"></span><span id="typebar"></span><span id="lever-bed"></span><span id="return-lever"></span><span id="platen"><span></span></span><span id="old-lever"></span><span id="reverse-knob"><span></span></span></div><main id="paper"><h1 contenteditable="true" id="title" role="textbox" aria-label="作品标题">未来的来信</h1><div id="writing"><textarea id="text" aria-label="正文" spellcheck="false" placeholder="写下第一句话……"></textarea><div id="measure" aria-hidden="true"><span id="caret-row"></span></div><div id="ink" aria-hidden="true"></div></div></main><div id="seal" aria-hidden="true">存</div><button id="lever" aria-label="回车换行">换行</button></div><header><span id="brand">writer</span><nav><select id="theme" aria-label="主题"><option value="new">白瓷纪元</option><option value="old">旧日书房</option></select><button class="th" data-theme="new" aria-pressed="true">白瓷纪元</button><button class="th" data-theme="old" aria-pressed="false">旧日书房</button><span class="sep" aria-hidden="true"></span><button id="commit">存档</button><button id="history">版本</button><button id="export">导出</button><button id="exit" aria-label="退出全屏" title="退出全屏"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4V2m8 4h-4V2M2 10h4v4m8-4h-4v4"/></svg></button></nav></header><footer><span id="audio"><button id="sound" aria-label="静音" aria-pressed="false">声音</button> <input id="volume" aria-label="音量" type="range" min="0" max="100" value="35"></span><span id="status">已保存于本机</span><span id="count">0 字</span><span id="odo" aria-hidden="true"></span></footer><div id="gate"><h2>writer</h2><p>一张纸，一台机器。<br>把时间留给下一句话。</p><button id="start">进入全屏 · 开始写作</button><span id="notice"></span></div><script>
+
+/* Settings sheet: where the manuscript repository pushes to. */
+#prefs{width:min(480px,86vw);padding:30px 32px 24px;border:0;border-radius:14px;background:#fbfaf7;color:var(--ink);font:400 14px/1.7 var(--label-font);letter-spacing:.06em;box-shadow:0 30px 80px -20px #000a,0 0 0 1px #0000000f}
+body.old #prefs{background:#f1e4c8}
+#prefs::backdrop{background:#0000004d}
+#prefs h3{margin:0 0 8px;font:600 19px/1.4 var(--serif);letter-spacing:.12em}
+#prefs p{margin:0;color:color-mix(in srgb,var(--ink) 72%,transparent)}
+#remote{display:block;width:100%;margin:18px 0 8px;padding:11px 12px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:8px;background:#ffffff80;color:var(--ink);font:13px/1.4 'SF Mono',Menlo,monospace;letter-spacing:0;outline:none}
+#remote:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+#remote-note{min-height:1.7em;font-size:13px}
+#prefs .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#prefs button{min-height:40px;padding:0 18px;border-radius:20px;font:inherit;letter-spacing:.12em;color:var(--chrome)}
+#prefs button:hover{background:var(--hover)}
+#prefs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#remote-save{background:var(--ink)!important;color:#fcfbf8!important}
+#remote-save:disabled{opacity:.5}
+</style><div id="machine"><div id="mechanism" aria-hidden="true"><span id="flywheel"><span></span></span><span id="drive"><span></span></span><span id="pulse"></span><span id="ribbon"></span><span id="typebar"></span><span id="lever-bed"></span><span id="return-lever"></span><span id="platen"><span></span></span><span id="old-lever"></span><span id="reverse-knob"><span></span></span></div><main id="paper"><h1 contenteditable="true" id="title" role="textbox" aria-label="作品标题">未来的来信</h1><div id="writing"><textarea id="text" aria-label="正文" spellcheck="false" placeholder="写下第一句话……"></textarea><div id="measure" aria-hidden="true"><span id="caret-row"></span></div><div id="ink" aria-hidden="true"></div></div></main><div id="seal" aria-hidden="true">存</div><button id="lever" aria-label="回车换行">换行</button></div><header><span id="brand">writer</span><nav><select id="theme" aria-label="主题"><option value="new">白瓷纪元</option><option value="old">旧日书房</option></select><button class="th" data-theme="new" aria-pressed="true">白瓷纪元</button><button class="th" data-theme="old" aria-pressed="false">旧日书房</button><span class="sep" aria-hidden="true"></span><button id="commit">存档</button><button id="history">版本</button><button id="export">导出</button><button id="settings">设置</button><button id="exit" aria-label="退出全屏" title="退出全屏"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4V2m8 4h-4V2M2 10h4v4m8-4h-4v4"/></svg></button></nav></header><footer><span id="audio"><button id="sound" aria-label="静音" aria-pressed="false">声音</button> <input id="volume" aria-label="音量" type="range" min="0" max="100" value="35"></span><span id="status">已保存于本机</span><span id="count">0 字</span><span id="odo" aria-hidden="true"></span></footer><div id="gate"><h2>writer</h2><p>一张纸，一台机器。<br>把时间留给下一句话。</p><button id="start">进入全屏 · 开始写作</button><span id="notice"></span></div><dialog id="prefs"><form method="dialog"><h3>稿件远程仓库</h3><p>填写后，每次存档都会把稿件推送到这个 Git 地址。留空则只保存在本机。</p><input id="remote" type="text" aria-label="远程 Git 地址" placeholder="git@github.com:you/manuscripts.git" spellcheck="false" autocomplete="off"><p id="remote-note" role="status"></p><div class="row"><button id="prefs-close" value="cancel">关闭</button><button id="remote-save" type="button">保存并推送</button></div></form></dialog><script>
 const $=s=>document.querySelector(s), text=$('#text'),title=$('#title'),paper=$('#paper');let ctx,muted=false,composing=false;const key='writer.draft.v1';try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){text.value=d.text;text.setSelectionRange(text.value.length,text.value.length);title.textContent=d.title;$('#theme').value=d.theme||'new'}}catch{}function theme(){document.body.classList.toggle('old',$('#theme').value==='old')}theme();
 // Build the sounds from brief impacts and damped mechanical resonances.
 function typewriterSample(rate,kind,variation=1){
@@ -397,7 +413,7 @@ const snapshot=()=>({title:title.textContent,text:text.value,theme:$('#theme').v
 async function saveRemote(){if(!ready)return;const d=snapshot();saving=saving.catch(()=>{}).then(async()=>{const r=await fetch('/api/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw Error();$('#status').textContent='已保存'});return saving}
 function changed(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveRemote().catch(()=>$('#status').textContent='本地服务未连接，草稿保留在浏览器'),500)}
 text.addEventListener('input',changed);title.addEventListener('input',changed);$('#theme').addEventListener('change',changed);$('#lever').addEventListener('click',changed);
-$('#commit').onclick=async()=>{const b=$('#commit');b.disabled=true;clearTimeout(saveTimer);try{await saveRemote();const r=await fetch('/api/commit',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const d=await r.json();if(!r.ok)throw Error();$('#status').textContent=d.unchanged?'没有新改动':('已存档 '+d.hash+(d.ai?' · AI总结':'')+(d.warning?' · '+d.warning:''))}catch{$('#status').textContent='存档失败，请检查本地服务'}finally{b.disabled=false}};
+$('#commit').onclick=async()=>{const b=$('#commit');b.disabled=true;clearTimeout(saveTimer);try{await saveRemote();const r=await fetch('/api/commit',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const d=await r.json();if(!r.ok)throw Error();$('#status').textContent=(d.unchanged?'没有新改动':('已存档 '+d.hash+(d.ai?' · AI总结':'')+(d.warning?' · '+d.warning:'')))+(d.pushed?' · 已推送':'')+(d.pushError?' · '+d.pushError:'')}catch{$('#status').textContent='存档失败，请检查本地服务'}finally{b.disabled=false}};
 $('#history').onclick=async()=>{try{const r=await fetch('/api/history');if(!r.ok)throw Error();const d=await r.json();alert(d.history||'还没有版本，点击“存档”建立第一个版本。')}catch{alert('请通过本地服务打开 Writer。')}};
 (async()=>{try{const r=await fetch('/api/draft');if(!r.ok)throw Error();const d=await r.json();if(d.draft){text.value=d.draft.text;text.setSelectionRange(text.value.length,text.value.length);title.textContent=d.draft.title;$('#theme').value=d.draft.theme||'new';theme();update()}ready=true;$('#status').textContent=d.ai?'Git就绪 · AI总结已配置':'Git就绪'}catch{$('#status').textContent='浏览器草稿 · 启动本地服务可用Git'}})();
 window.addEventListener('pagehide',()=>{if(ready)fetch('/api/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot()),keepalive:true}).catch(()=>{})});
@@ -425,6 +441,7 @@ window.addEventListener('pagehide',()=>{if(ready)fetch('/api/draft',{method:'POS
   feedIn();
  };
  new MutationObserver(markTheme).observe(body,{attributes:true,attributeFilter:['class']});
+ themeSelect.addEventListener('change',markTheme);
  markTheme();
 
  // Word count as rolling drums.
@@ -490,6 +507,26 @@ window.addEventListener('pagehide',()=>{if(ready)fetch('/api/draft',{method:'POS
  const originalCarriage=carriage;
  carriage=function(){originalCarriage();rollKnobs(3)};
  retractMechanism=function(){};
+
+ // Settings: the manuscript repository's remote address.
+ const prefs=$('#prefs'), remote=$('#remote'), remoteNote=$('#remote-note'), remoteSave=$('#remote-save');
+ $('#settings').onclick=async()=>{
+  remoteNote.textContent='';
+  prefs.showModal();
+  try{const r=await fetch('/api/remote');if(!r.ok)throw Error();remote.value=(await r.json()).url||''}
+  catch{remoteNote.textContent='请通过本地服务打开 Writer。'}
+ };
+ remoteSave.onclick=async()=>{
+  remoteSave.disabled=true;remoteNote.textContent='正在连接…';
+  try{
+   await saveRemote();
+   const r=await fetch('/api/remote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:remote.value.trim()})});
+   const d=await r.json();
+   remoteNote.textContent=d.error||d.message;
+  }catch{remoteNote.textContent='保存失败，请检查本地服务'}
+  finally{remoteSave.disabled=false}
+ };
+ prefs.addEventListener('close',()=>text.focus({preventScroll:true}));
 
  // A seal is pressed onto the page when a version is archived.
  window.stampSeal=()=>{

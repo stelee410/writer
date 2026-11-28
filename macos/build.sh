@@ -3,6 +3,9 @@ set -eu
 cd "$(dirname "$0")/.."
 APP="$PWD/build/Writer.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/writer"
+# Keep the build copy out of Spotlight and Launchpad; only the installed app should show up.
+touch "$PWD/build/.metadata_never_index"
+rm -rf "$APP/Contents/Resources/writer/dist"
 xcrun swiftc macos/Writer.swift -o "$APP/Contents/MacOS/Writer" -framework Cocoa -framework WebKit -module-cache-path /tmp/writer-swift-cache
 cp "$(command -v node)" "$APP/Contents/Resources/node"
 cp server.mjs "$APP/Contents/Resources/writer/"
