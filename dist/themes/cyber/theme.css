@@ -1,0 +1,19 @@
+/* 赛博终端: a ruggedised field terminal, dark glass, cyan light. */
+:root{--page:#0e1822;--hdr:rgba(8,14,20,.55);--hdr-line:#2fb9b3;--ftr:rgba(8,14,20,.45);--ftr-line:#2fb9b3;--ui:#e7eef2;--ui-dim:#8fa3ad;--caret:#4fe6dc;--dlg-bg:#eef3f5}
+#brand{left:34px;top:9px;font:600 23px/30px "Avenir Next","Helvetica Neue",sans-serif;letter-spacing:.01em;color:#f2f6f8}
+#bar{left:139px;background:#9fb3bd}
+#doc{left:172px}
+#saved{left:312px;color:#9fb3bd}
+#caret{width:9px;height:28px;box-shadow:0 0 8px rgba(79,230,220,.8)}
+.menu{padding-left:32px}
+.menu::before{content:"";position:absolute;left:0;top:0;width:24px;height:24px;background:currentColor;-webkit-mask:var(--ico) center/22px no-repeat;mask:var(--ico) center/22px no-repeat}
+#m1{left:1257px;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M6 3h8l4 4v14H6z'/%3E%3Cpath d='M14 3v4h4M9 11h6M9 14h6M9 17h6'/%3E%3C/svg%3E")}
+#m2{left:1369px;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E")}
+#m3{left:1482px;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v7h14v-7'/%3E%3C/svg%3E")}
+#count,#page,#zoom,#rec{color:#e7eef2}
+.live{font:400 15px/22px "SF Mono","Menlo",monospace;color:#8fe9e2;letter-spacing:.14em;text-shadow:0 0 6px rgba(79,230,220,.45);white-space:nowrap}
+#lcdWords{font-size:15px;letter-spacing:.06em;color:#6ff3e8}
+#scrPages,#scrDraft{color:#b9c8cf;text-shadow:none}
+/* Sound knob: the cyan ring is lit when sound is on, dark when it's off (the knob itself doesn't turn). */
+#kKnob{transition:filter .25s}
+#kKnob:not(.on){filter:saturate(0) brightness(.82)}

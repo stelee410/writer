@@ -1,42 +1,262 @@
 {
-  "name": "废土终端",
-  "brand": "WRITER",
-  "print": [792, 540],
-  "paper": {"x": 290, "y": 82, "w": 1003, "h": 1420, "margin": 120, "clipTop": 48, "clipBottom": 716},
-  "text": {"font": "\"Songti SC\",\"STSong\",serif", "ink": [28, 24, 17], "body": [25, 29], "title": [38, 41.6], "titleY": 88, "afterTitle": 83, "pitch": 44, "empty": 37, "stroke": 0.55, "titleStroke": 0.7, "refCaret": [583, 527]},
-  "layers": [
-    {"src": "assets/bg.jpg", "x": 0, "y": 0, "w": 1585, "h": 992, "z": -1},
-    {"src": "assets/top.png", "x": 212, "y": 676, "w": 1154, "h": 78, "z": 7},
-    {"src": "assets/lever.png", "x": 1345, "y": 655, "w": 141, "h": 101, "z": 8, "role": "lever", "pivot": [14, 90], "swing": -12}
+ "name": "废土终端",
+ "brand": "WRITER",
+ "print": [
+  792,
+  692
+ ],
+ "paper": {
+  "x": 290,
+  "y": 82,
+  "w": 1003,
+  "h": 1420,
+  "margin": 120,
+  "clipTop": 48,
+  "clipBottom": 716
+ },
+ "text": {
+  "font": "\"Writer Serif\",\"Songti SC\",serif",
+  "ink": [
+   28,
+   24,
+   17
   ],
-  "gauge": {"x": 282, "y": 892, "zero": 128, "perBar": 32, "pose": 132},
-  "lamps": [
-    {"x": 379, "y": 849, "r": 22, "color": "#ffb24a", "base": 0.25, "flare": 0.75},
-    {"x": 994, "y": 824, "r": 24, "color": "#ffb24a", "base": 0.2, "flare": 0.8, "z": 5}
+  "body": [
+   25,
+   29
   ],
-  "texts": [
-    {"id": "crt1", "x": 445, "y": 825, "w": 180, "h": 24, "tpl": "{status}"},
-    {"id": "crt2", "x": 445, "y": 855, "w": 100, "h": 24, "tpl": "PAGE {page}"},
-    {"id": "crtCursor", "x": 552, "y": 856, "w": 60, "h": 18, "tpl": ""}
+  "title": [
+   38,
+   41.6
   ],
-  "controls": [
-    {"id": "kDoc", "kind": "button", "action": "papers", "src": "assets/doc.png", "x": 1074, "y": 829, "w": 53, "h": 49},
-    {"id": "kList", "kind": "button", "action": "papers", "src": "assets/list.png", "x": 1132, "y": 829, "w": 53, "h": 49},
-    {"id": "kDial", "kind": "knob", "action": "sound", "src": "assets/dial.png", "x": 1207, "y": 827, "w": 53, "h": 53, "on": 0, "off": -70},
-    {"id": "kRet", "kind": "button", "action": "return", "src": "assets/ret.png", "x": 1272, "y": 823, "w": 82, "h": 57, "press": 1.6}
-  ],
-  "mechanism": {
-    "box": [673, 811, 372, 83], "radius": 12,
-    "exposure": 0.78,
-    "palette": {"metal": "#8e8770", "edge": "#b8ae92", "dark": "#544e3f", "face": "#9a9279", "polished": "#bdb394", "rim": "#a8874c", "spring": "#4f86b8", "springGlow": "#0e2440", "slot": "#2b271e"},
-    "light": {"color": "#ffd8a0", "intensity": 1.3},
-    "shadow": 0.55,
-    "train": {"module": 1.95, "gears": [
-      {"N": 26, "at": [811.3, 851.3], "type": "spoked", "spokes": 6, "rimIn": 18.5, "hub": 6, "spokeW": 3.2, "z": 4},
-      {"N": 26, "toward": [848.8, 885], "type": "spoked", "spokes": 6, "spokeAngle": 30, "rimIn": 18.5, "hub": 6, "spokeW": 3.2, "z": 6}
-    ]},
-    "balance": {"at": [913.8, 850], "rimOut": 37, "rimIn": 33.6, "arms": 3,
-      "spring": {"turns": 14, "rin": 5, "rout": 31, "wire": 0.6}},
-    "flywheel": {"at": [950, 880], "R": 38, "knurl": 150, "toothDepth": 0.8, "crank": 5, "rod": false, "spokes": 8, "hubR": 7.5, "spokeW": 3, "rimMetal": "dark", "faceMetal": "face", "faceEdge": "edge"}
+  "titleY": 88,
+  "afterTitle": 83,
+  "pitch": 44,
+  "empty": 37,
+  "stroke": 0.18,
+  "titleStroke": 0.2,
+  "refCaret": [
+   583,
+   527
+  ]
+ },
+ "layers": [
+  {
+   "src": "assets/bg.jpg",
+   "x": 0,
+   "y": 0,
+   "w": 1585,
+   "h": 992,
+   "z": -1
+  },
+  {
+   "src": "assets/top.png",
+   "x": 212,
+   "y": 676,
+   "w": 1154,
+   "h": 78,
+   "z": 7
+  },
+  {
+   "src": "assets/lever.png",
+   "x": 1345,
+   "y": 655,
+   "w": 141,
+   "h": 101,
+   "z": 8,
+   "role": "lever",
+   "pivot": [
+    14,
+    90
+   ],
+   "swing": -12
   }
+ ],
+ "gauge": {
+  "x": 282,
+  "y": 892,
+  "zero": 128,
+  "perBar": 32,
+  "pose": 132
+ },
+ "lamps": [
+  {
+   "x": 379,
+   "y": 849,
+   "r": 22,
+   "color": "#ffb24a",
+   "base": 0.25,
+   "flare": 0.75
+  },
+  {
+   "x": 994,
+   "y": 824,
+   "r": 24,
+   "color": "#ffb24a",
+   "base": 0.2,
+   "flare": 0.8,
+   "z": 5
+  }
+ ],
+ "texts": [
+  {
+   "id": "crt1",
+   "x": 445,
+   "y": 825,
+   "w": 180,
+   "h": 24,
+   "tpl": "{status}"
+  },
+  {
+   "id": "crt2",
+   "x": 445,
+   "y": 855,
+   "w": 100,
+   "h": 24,
+   "tpl": "PAGE {page}"
+  },
+  {
+   "id": "crtCursor",
+   "x": 552,
+   "y": 856,
+   "w": 60,
+   "h": 18,
+   "tpl": ""
+  }
+ ],
+ "controls": [
+  {
+   "id": "kDoc",
+   "kind": "button",
+   "action": "papers",
+   "src": "assets/doc.png",
+   "x": 1074,
+   "y": 829,
+   "w": 53,
+   "h": 49
+  },
+  {
+   "id": "kList",
+   "kind": "button",
+   "action": "papers",
+   "src": "assets/list.png",
+   "x": 1132,
+   "y": 829,
+   "w": 53,
+   "h": 49
+  },
+  {
+   "id": "kDial",
+   "kind": "knob",
+   "action": "sound",
+   "src": "assets/dial.png",
+   "x": 1207,
+   "y": 827,
+   "w": 53,
+   "h": 53,
+   "on": 0,
+   "off": -70
+  },
+  {
+   "id": "kRet",
+   "kind": "button",
+   "action": "return",
+   "src": "assets/ret.png",
+   "x": 1272,
+   "y": 823,
+   "w": 82,
+   "h": 57,
+   "press": 1.6
+  }
+ ],
+ "mechanism": {
+  "box": [
+   673,
+   811,
+   372,
+   83
+  ],
+  "radius": 12,
+  "exposure": 0.78,
+  "palette": {
+   "metal": "#8e8770",
+   "edge": "#b8ae92",
+   "dark": "#544e3f",
+   "face": "#9a9279",
+   "polished": "#bdb394",
+   "rim": "#a8874c",
+   "spring": "#4f86b8",
+   "springGlow": "#0e2440",
+   "slot": "#2b271e"
+  },
+  "light": {
+   "color": "#ffd8a0",
+   "intensity": 1.3
+  },
+  "shadow": 0.55,
+  "train": {
+   "module": 1.95,
+   "gears": [
+    {
+     "N": 26,
+     "at": [
+      811.3,
+      851.3
+     ],
+     "type": "spoked",
+     "spokes": 6,
+     "rimIn": 18.5,
+     "hub": 6,
+     "spokeW": 3.2,
+     "z": 4
+    },
+    {
+     "N": 26,
+     "toward": [
+      848.8,
+      885
+     ],
+     "type": "spoked",
+     "spokes": 6,
+     "spokeAngle": 30,
+     "rimIn": 18.5,
+     "hub": 6,
+     "spokeW": 3.2,
+     "z": 6
+    }
+   ]
+  },
+  "balance": {
+   "at": [
+    913.8,
+    850
+   ],
+   "rimOut": 37,
+   "rimIn": 33.6,
+   "arms": 3,
+   "spring": {
+    "turns": 14,
+    "rin": 5,
+    "rout": 31,
+    "wire": 0.6
+   }
+  },
+  "flywheel": {
+   "at": [
+    950,
+    880
+   ],
+   "R": 38,
+   "knurl": 150,
+   "toothDepth": 0.8,
+   "crank": 5,
+   "rod": false,
+   "spokes": 8,
+   "hubR": 7.5,
+   "spokeW": 3,
+   "rimMetal": "dark",
+   "faceMetal": "face",
+   "faceEdge": "edge"
+  }
+ }
 }

@@ -1,36 +1,230 @@
 {
-  "name": "白瓷纪元",
-  "brand": "writer",
-  "print": [792, 550],
-  "paper": {"x": 300, "y": 92, "w": 985, "h": 1393, "margin": 114, "clipTop": 51, "clipBottom": 808},
-  "text": {"font": "\"Songti SC\",\"STSong\",serif", "ink": [24, 23, 22], "body": [25, 29.1], "title": [37.5, 40.8], "titleY": 80, "afterTitle": 85, "pitch": 45, "empty": 36, "refCaret": [583, 536]},
-  "layers": [
-    {"src": "assets/body.png", "x": 0, "y": 808, "w": 1585, "h": 142, "z": 3},
-    {"src": "assets/guide.png", "x": 748, "y": 778, "w": 90, "h": 32, "z": 7},
-    {"src": "assets/carriage.png", "x": 220, "y": 734, "w": 1232, "h": 76, "z": 7},
-    {"src": "assets/lever.png", "x": 1338, "y": 734, "w": 114, "h": 76, "z": 8, "role": "lever", "pivot": [13, 71], "swing": -14}
+ "name": "白瓷纪元",
+ "brand": "writer",
+ "print": [
+  792,
+  768
+ ],
+ "paper": {
+  "x": 300,
+  "y": 92,
+  "w": 985,
+  "h": 1393,
+  "margin": 114,
+  "clipTop": 51,
+  "clipBottom": 808
+ },
+ "text": {
+  "font": "\"Writer Serif\",\"Songti SC\",serif",
+  "ink": [
+   24,
+   23,
+   22
   ],
-  "gauge": {"x": 333, "y": 876, "zero": 240, "perBar": 120, "pose": 140},
-  "controls": [
-    {"id": "toggle", "kind": "toggle", "action": "sound", "x": 1205, "y": 861, "w": 42, "h": 21},
-    {"id": "feedkey", "kind": "hotspot", "action": "feed", "x": 1267, "y": 860, "w": 50, "h": 23}
+  "body": [
+   25,
+   29.1
   ],
-  "mechanism": {
-    "box": [436, 842, 713, 77], "radius": 9,
-    "exposure": 0.9,
-    "palette": {"metal": "#d3cec6", "edge": "#ebe7e0", "dark": "#9d9890", "face": "#d9d4cc", "polished": "#e7e3dc", "rim": "#cdb187", "spring": "#7d9cc8", "springGlow": "#1d3255"},
-    "train": {"module": 2, "gears": [
-      {"N": 41, "at": [519.2, 883.3], "type": "spoked", "spokes": 6, "rimIn": 30.5, "hub": 11.5, "spokeW": 4.6, "z": 4},
-      {"N": 26, "toward": [590.8, 874.2], "type": "dished", "z": 5},
-      {"N": 20, "toward": [629.2, 896.7], "type": "dished", "nut": true, "z": 4.5}
-    ]},
-    "balance": {"at": [780.3, 880], "rimOut": 61.6, "rimIn": 57.6, "arms": 3,
-      "spring": {"turns": 13, "rin": 8, "rout": 38, "wire": 0.45},
-      "cock": {"left": 680, "right": 882.5, "screws": [689.7, 873]}},
-    "escape": {"at": [928.7, 885], "N": 20, "R": 34.4, "root": 28.4, "teeth": "club", "spokes": 6, "rimIn": 25.6, "hub": 8.5, "spokeW": 2.4},
-    "guide": {"x": 983.3, "y": 880.5, "len": 90},
-    "crosshead": {"at": [983.3, 884.5]},
-    "lever": {"to": [987, 895]},
-    "flywheel": {"at": [1094.2, 884.2], "R": 37.5, "knurl": 84, "crank": 5.5}
+  "title": [
+   37.5,
+   40.8
+  ],
+  "titleY": 80,
+  "afterTitle": 85,
+  "pitch": 45,
+  "empty": 36,
+  "refCaret": [
+   583,
+   536
+  ],
+  "stroke": 0.12,
+  "titleStroke": 0.15
+ },
+ "layers": [
+  {
+   "src": "assets/body.png",
+   "x": 0,
+   "y": 808,
+   "w": 1585,
+   "h": 142,
+   "z": 3
+  },
+  {
+   "src": "assets/guide.png",
+   "x": 748,
+   "y": 778,
+   "w": 90,
+   "h": 32,
+   "z": 7
+  },
+  {
+   "src": "assets/carriage-lift.png",
+   "x": 220,
+   "y": 672,
+   "w": 1232,
+   "h": 138,
+   "z": 7
+  },
+  {
+   "src": "assets/lever.png",
+   "x": 1338,
+   "y": 734,
+   "w": 114,
+   "h": 76,
+   "z": 8,
+   "role": "lever",
+   "pivot": [
+    13,
+    71
+   ],
+   "swing": -14
   }
+ ],
+ "gauge": {
+  "x": 333,
+  "y": 876,
+  "zero": 240,
+  "perBar": 120,
+  "pose": 140
+ },
+ "controls": [
+  {
+   "id": "toggle",
+   "kind": "toggle",
+   "action": "sound",
+   "x": 1205,
+   "y": 861,
+   "w": 42,
+   "h": 21
+  },
+  {
+   "id": "feedkey",
+   "kind": "hotspot",
+   "action": "feed",
+   "x": 1267,
+   "y": 860,
+   "w": 50,
+   "h": 23
+  }
+ ],
+ "mechanism": {
+  "box": [
+   436,
+   842,
+   713,
+   77
+  ],
+  "radius": 9,
+  "exposure": 0.9,
+  "palette": {
+   "metal": "#d3cec6",
+   "edge": "#ebe7e0",
+   "dark": "#9d9890",
+   "face": "#d9d4cc",
+   "polished": "#e7e3dc",
+   "rim": "#cdb187",
+   "spring": "#7d9cc8",
+   "springGlow": "#1d3255"
+  },
+  "train": {
+   "module": 2,
+   "gears": [
+    {
+     "N": 41,
+     "at": [
+      519.2,
+      883.3
+     ],
+     "type": "spoked",
+     "spokes": 6,
+     "rimIn": 30.5,
+     "hub": 11.5,
+     "spokeW": 4.6,
+     "z": 4
+    },
+    {
+     "N": 26,
+     "toward": [
+      590.8,
+      874.2
+     ],
+     "type": "dished",
+     "z": 5
+    },
+    {
+     "N": 20,
+     "toward": [
+      629.2,
+      896.7
+     ],
+     "type": "dished",
+     "nut": true,
+     "z": 4.5
+    }
+   ]
+  },
+  "balance": {
+   "at": [
+    780.3,
+    880
+   ],
+   "rimOut": 61.6,
+   "rimIn": 57.6,
+   "arms": 3,
+   "spring": {
+    "turns": 13,
+    "rin": 8,
+    "rout": 38,
+    "wire": 0.45
+   },
+   "cock": {
+    "left": 680,
+    "right": 882.5,
+    "screws": [
+     689.7,
+     873
+    ]
+   }
+  },
+  "escape": {
+   "at": [
+    928.7,
+    885
+   ],
+   "N": 20,
+   "R": 34.4,
+   "root": 28.4,
+   "teeth": "club",
+   "spokes": 6,
+   "rimIn": 25.6,
+   "hub": 8.5,
+   "spokeW": 2.4
+  },
+  "guide": {
+   "x": 983.3,
+   "y": 880.5,
+   "len": 90
+  },
+  "crosshead": {
+   "at": [
+    983.3,
+    884.5
+   ]
+  },
+  "lever": {
+   "to": [
+    987,
+    895
+   ]
+  },
+  "flywheel": {
+   "at": [
+    1094.2,
+    884.2
+   ],
+   "R": 37.5,
+   "knurl": 84,
+   "crank": 5.5
+  }
+ }
 }

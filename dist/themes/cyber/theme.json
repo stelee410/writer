@@ -1,0 +1,182 @@
+{
+ "name": "赛博终端",
+ "brand": "writer",
+ "mode": "screen",
+ "print": [
+  370,
+  531
+ ],
+ "paper": {
+  "x": 262,
+  "y": 95,
+  "w": 1076,
+  "h": 600,
+  "margin": 108,
+  "clipTop": 152,
+  "clipBottom": 645
+ },
+ "screen": {
+  "bottom": 625,
+  "firstY": 95,
+  "flash": [
+   262,
+   100,
+   1074,
+   588
+  ],
+  "flashRadius": 6,
+  "caretGap": 3,
+  "flashColors": [
+   "#53f0e6",
+   "#0b141c"
+  ],
+  "flashOpacity": 0.35,
+  "flashMs": 260
+ },
+ "inkZ": 4,
+ "text": {
+  "font": "\"Writer Serif\",\"Songti SC\",serif",
+  "ink": [
+   232,
+   238,
+   240
+  ],
+  "body": [
+   24,
+   28.7
+  ],
+  "title": [
+   36,
+   41.4
+  ],
+  "titleY": 105,
+  "afterTitle": 73,
+  "pitch": 39,
+  "empty": 31,
+  "stroke": 0.1,
+  "titleStroke": 0.15
+ },
+ "layers": [
+  {
+   "src": "assets/bg.jpg",
+   "x": 0,
+   "y": 0,
+   "w": 1585,
+   "h": 992,
+   "z": -1
+  }
+ ],
+ "texts": [
+  {
+   "id": "scrHead",
+   "x": 316,
+   "y": 118,
+   "w": 300,
+   "h": 22,
+   "tpl": "NEURAL LINK // {page}"
+  },
+  {
+   "id": "scrDraft",
+   "x": 352,
+   "y": 651,
+   "w": 140,
+   "h": 22,
+   "tpl": "DRAFT {page}"
+  },
+  {
+   "id": "scrPages",
+   "x": 1196,
+   "y": 651,
+   "w": 100,
+   "h": 22,
+   "tpl": "{page} / {pages}",
+   "align": "right"
+  },
+  {
+   "id": "lcdWords",
+   "x": 476,
+   "y": 805,
+   "w": 64,
+   "h": 24,
+   "tpl": "{words} 字"
+  }
+ ],
+ "controls": [
+  {
+   "id": "kDoc",
+   "kind": "button",
+   "action": "papers",
+   "src": "assets/doc.png",
+   "x": 1002,
+   "y": 791,
+   "w": 55,
+   "h": 55
+  },
+  {
+   "id": "kList",
+   "kind": "button",
+   "action": "papers",
+   "src": "assets/list.png",
+   "x": 1059,
+   "y": 791,
+   "w": 55,
+   "h": 55
+  },
+  {
+   "id": "kSearch",
+   "kind": "button",
+   "action": "none",
+   "src": "assets/search.png",
+   "x": 1114,
+   "y": 791,
+   "w": 55,
+   "h": 55
+  },
+  {
+   "id": "kCut",
+   "kind": "button",
+   "action": "focus",
+   "src": "assets/cut.png",
+   "x": 1176,
+   "y": 791,
+   "w": 56,
+   "h": 55
+  },
+  {
+   "id": "kKnob",
+   "kind": "knob",
+   "action": "sound",
+   "src": "assets/knob.png",
+   "x": 1249,
+   "y": 794,
+   "w": 48,
+   "h": 48,
+   "on": 0,
+   "off": 0
+  }
+ ],
+ "decals": [
+  {
+   "file": "left.png",
+   "label": "左侧人物位",
+   "x": 0,
+   "y": 360,
+   "w": 340,
+   "h": 585,
+   "z": 0,
+   "alignX": "flex-start",
+   "alignY": "flex-end"
+  },
+  {
+   "file": "sticker.png",
+   "label": "右下角贴纸位",
+   "x": 1322,
+   "y": 615,
+   "w": 236,
+   "h": 190,
+   "z": 0,
+   "alignX": "center",
+   "alignY": "center"
+  }
+ ]
+}

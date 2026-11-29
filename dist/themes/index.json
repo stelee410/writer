@@ -14,5 +14,9 @@
   {
     "id": "wasteland",
     "name": "废土终端"
+  },
+  {
+    "id": "cyber",
+    "name": "赛博终端"
   }
 ]

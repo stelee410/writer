@@ -26,6 +26,8 @@ await new Promise(done => { const l = $('theme-css'); l.onload = l.onerror = don
 document.body.dataset.theme = themeId;
 $('brand').textContent = TH.brand ?? 'writer';
 
+// The sheet's typeface (思源宋体, bundled) must be ready before the first line is drawn.
+try { await Promise.race([Promise.all(['400 24px "Writer Serif"', '600 36px "Writer Serif"'].map(f => document.fonts.load(f, '永'))), new Promise(r => setTimeout(r, 4000))]); } catch {}
 const [PRINT_X, PRINT_Y] = TH.print;
 const PP = TH.paper, TX = TH.text;
 const MARGIN = PP.margin, MAXW = PP.w - 2 * MARGIN;
@@ -67,6 +69,19 @@ const lamps = (TH.lamps || []).map(Lp => {
   e.spec = Lp; machine.append(e); return e;
 });
 let lampKick = 0;
+// Decal slots: the user's own artwork (see 设置 › 贴画). Missing files simply leave the slot empty.
+const decalEls = (TH.decals || []).map(D => {
+  const box = el('div', 'decal', {left: px(D.x), top: px(D.y), width: px(D.w), height: px(D.h), zIndex: D.z ?? 0, pointerEvents: 'none', display: 'flex', alignItems: D.alignY || 'flex-end', justifyContent: D.alignX || 'flex-start'});
+  const img = el('img', '', {maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'none', filter: D.filter || ''});
+  img.onload = () => { img.style.display = 'block'; }; img.onerror = () => { img.style.display = 'none'; };
+  box.append(img); machine.append(box); return {D, img};
+});
+function loadDecals() {
+  if (!SERVER) return;
+  for (const {D, img} of decalEls) img.src = `/decals/${themeId}/${D.file}?t=${Date.now()}`;
+}
+loadDecals();
+addEventListener('focus', loadDecals);
 let flashEl = null;
 if (SC.flash) { flashEl = el('div', '', {left: px(SC.flash[0]), top: px(SC.flash[1]), width: px(SC.flash[2]), height: px(SC.flash[3]), zIndex: 8, pointerEvents: 'none', opacity: 0, borderRadius: px(SC.flashRadius ?? 0)}); flashEl.id = 'flash'; machine.append(flashEl); }
 const controls = {};
@@ -197,7 +212,7 @@ function drawInk() {
     const y = y0 + L.y;
     if (y < PP.clipTop - 30 || y > PP.clipBottom + 30) continue;
     const m = L.title ? TITLE : BODY;
-    ctx.font = `${L.title ? 500 : 400} ${m.size}px ${TX.font}`;
+    ctx.font = `${L.title ? (TX.titleWeight ?? 600) : (TX.weight ?? 400)} ${m.size}px ${TX.font}`;
     L.items.forEach((it, i) => {
       const h = hash(Math.round(L.y), i + it.ch.codePointAt(0));
       const c = `rgba(${IR},${IG},${IB},${.86 + .14 * h})`, X = x0 + it.x + it.a / 2 + (h - .5) * .5, Y = y + (hash(i, Math.round(L.y)) - .5) * .7;
@@ -388,11 +403,118 @@ $('do-prefs').onclick = async () => {
     b.onclick = async () => { if (t.id === themeId) return; try { localStorage.setItem(THEME_KEY, t.id); } catch {} await flush(); location.reload(); };
     return b;
   }));
+  $('decals').hidden = !TH.decals?.length;
+  renderDecalSlots();
   $('prefs').showModal();
   if (!SERVER) return;
   try { $('folder').value = (await (await fetch('/api/folder')).json()).dir || ''; $('remote').value = (await (await fetch('/api/remote')).json()).url || ''; } catch {}
 };
 $('prefs').addEventListener('close', () => input.focus({preventScroll: true}));
+$('decal-open').onclick = async () => {
+  try {
+    const {dir} = await (await fetch('/api/decals')).json();
+    const folder = dir + '/' + themeId;
+    if (native) native.postMessage({action: 'openFolder', path: folder}); else notify('贴画文件夹：' + folder);
+  } catch { notify('请在 Writer 应用里打开'); }
+};
+
+// ── decal editor: pick a slot, paste / choose / drop an image, crop to the slot, save ──
+let activeSlot = 0;
+function renderDecalSlots() {
+  if (!TH.decals?.length) return;
+  $('decal-list').replaceChildren(...TH.decals.map((D, i) => {
+    const li = row('li', i === activeSlot ? 'on' : ''), th = row('div', 'thumb'), meta = row('div', 'meta', D.label);
+    th.style.backgroundImage = `url("/decals/${themeId}/${D.file}?t=${Date.now()}")`;
+    meta.append(row('small', '', `${D.w * 2}×${D.h * 2} · ⌘V 粘贴`));
+    const pick = row('button', '', '选择图片'), del = row('button', '', '删除');
+    pick.type = del.type = 'button';
+    pick.onclick = e => { e.stopPropagation(); activeSlot = i; $('decal-file').click(); };
+    del.onclick = async e => {
+      e.stopPropagation();
+      try { await post('/api/decal-delete', {theme: themeId, file: D.file}); loadDecals(); renderDecalSlots(); notify('已删除' + D.label + '的贴画'); }
+      catch (err) { notify('删除失败：' + err.message); }
+    };
+    li.onclick = () => { activeSlot = i; renderDecalSlots(); };
+    li.append(th, meta, pick, del); return li;
+  }));
+}
+async function imageFrom(blob) { try { return await createImageBitmap(blob); } catch { notify('这不是能用的图片'); return null; } }
+function decalTarget() { return $('prefs').open && TH.decals?.length ? TH.decals[activeSlot] : null; }
+document.addEventListener('paste', async e => {
+  const D = decalTarget(); if (!D) return;
+  const item = [...(e.clipboardData?.items || [])].find(it => it.type.startsWith('image/'));
+  if (!item) { notify('剪贴板里没有图片'); return; }
+  e.preventDefault();
+  const img = await imageFrom(item.getAsFile()); if (img) openCropper(D, img);
+});
+$('decal-file').onchange = async () => { const f = $('decal-file').files[0]; $('decal-file').value = ''; const D = TH.decals?.[activeSlot]; if (f && D) { const img = await imageFrom(f); if (img) openCropper(D, img); } };
+$('prefs').addEventListener('dragover', e => { if (decalTarget()) e.preventDefault(); });
+$('prefs').addEventListener('drop', async e => {
+  const D = decalTarget(); const f = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/'));
+  if (!D || !f) return; e.preventDefault(); const img = await imageFrom(f); if (img) openCropper(D, img);
+});
+
+// Cropper: the frame has the slot's shape; the image pans and zooms underneath it.
+const crop = {img: null, D: null, s: 1, x: 0, y: 0, frame: null};
+const cc = $('crop-canvas'), cctx = cc.getContext('2d');
+function cropLayout() {
+  const r = $('crop-stage').getBoundingClientRect(), k = devicePixelRatio || 1;
+  cc.width = r.width * k; cc.height = r.height * k;
+  const pad = 30, ar = crop.D.w / crop.D.h;
+  let fw = r.width - pad * 2, fh = fw / ar;
+  if (fh > r.height - pad * 2) { fh = r.height - pad * 2; fw = fh * ar; }
+  crop.frame = {x: (r.width - fw) / 2, y: (r.height - fh) / 2, w: fw, h: fh, k};
+}
+function cropFit(mode) {
+  const F = crop.frame, sx = F.w / crop.img.width, sy = F.h / crop.img.height;
+  crop.s = mode === 'fill' ? Math.max(sx, sy) : Math.min(sx, sy);
+  crop.x = F.x + (F.w - crop.img.width * crop.s) / 2;
+  crop.y = F.y + F.h - crop.img.height * crop.s;   // sit on the bottom edge, like a figure standing in its slot
+  if (mode === 'fill') crop.y = F.y + (F.h - crop.img.height * crop.s) / 2;
+  $('crop-zoom').value = crop.s; drawCrop();
+}
+function drawCrop() {
+  const F = crop.frame, k = F.k;
+  cctx.setTransform(k, 0, 0, k, 0, 0);
+  cctx.clearRect(0, 0, cc.width, cc.height);
+  cctx.drawImage(crop.img, crop.x, crop.y, crop.img.width * crop.s, crop.img.height * crop.s);
+  cctx.fillStyle = 'rgba(20,18,16,.55)';
+  cctx.beginPath(); cctx.rect(0, 0, cc.width / k, cc.height / k); cctx.rect(F.x, F.y + F.h, F.w, -F.h); cctx.fill('evenodd');
+  cctx.strokeStyle = '#fff'; cctx.lineWidth = 1.5; cctx.setLineDash([6, 4]); cctx.strokeRect(F.x, F.y, F.w, F.h); cctx.setLineDash([]);
+}
+function openCropper(D, img) {
+  crop.D = D; crop.img = img;
+  $('crop-title').textContent = '裁剪：' + D.label;
+  $('cropper').showModal();
+  requestAnimationFrame(() => { cropLayout(); $('crop-zoom').min = Math.min(crop.frame.w / img.width, crop.frame.h / img.height) * .3; $('crop-zoom').max = Math.max(crop.frame.w / img.width, crop.frame.h / img.height) * 4; cropFit('fit'); });
+}
+function zoomAt(ns, cx, cy) { const r = ns / crop.s; crop.x = cx - (cx - crop.x) * r; crop.y = cy - (cy - crop.y) * r; crop.s = ns; drawCrop(); }
+$('crop-zoom').oninput = () => { const F = crop.frame; zoomAt(+$('crop-zoom').value, F.x + F.w / 2, F.y + F.h / 2); };
+$('crop-stage').addEventListener('wheel', e => {
+  e.preventDefault(); const r = $('crop-stage').getBoundingClientRect();
+  const ns = Math.min(+$('crop-zoom').max, Math.max(+$('crop-zoom').min, crop.s * Math.exp(-e.deltaY * .002)));
+  zoomAt(ns, e.clientX - r.left, e.clientY - r.top); $('crop-zoom').value = ns;
+}, {passive: false});
+$('crop-stage').addEventListener('pointerdown', e => {
+  const sx = e.clientX, sy = e.clientY, ox = crop.x, oy = crop.y; $('crop-stage').setPointerCapture(e.pointerId);
+  const move = ev => { crop.x = ox + ev.clientX - sx; crop.y = oy + ev.clientY - sy; drawCrop(); };
+  const up = () => { $('crop-stage').removeEventListener('pointermove', move); $('crop-stage').removeEventListener('pointerup', up); };
+  $('crop-stage').addEventListener('pointermove', move); $('crop-stage').addEventListener('pointerup', up);
+});
+$('crop-fit').onclick = () => cropFit('fit');
+$('crop-fill').onclick = () => cropFit('fill');
+$('crop-save').onclick = async () => {
+  const F = crop.frame, D = crop.D, W = D.w * 2, H = D.h * 2, k = W / F.w;
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const o = out.getContext('2d'); o.imageSmoothingQuality = 'high';
+  o.drawImage(crop.img, (crop.x - F.x) * k, (crop.y - F.y) * k, crop.img.width * crop.s * k, crop.img.height * crop.s * k);
+  const b = $('crop-save'); b.disabled = true;
+  try {
+    await post('/api/decal', {theme: themeId, file: D.file, data: out.toDataURL('image/png')});
+    $('cropper').close(); loadDecals(); renderDecalSlots(); notify('已保存' + D.label + '的贴画');
+  } catch (e) { notify('保存失败：' + e.message); }
+  finally { b.disabled = false; }
+};
 if (native) { $('folder-pick').onclick = () => native.postMessage('chooseFolder'); window.folderChosen = dir => { $('folder').value = dir; $('folder-note').textContent = ''; }; }
 else $('folder-pick').hidden = true;
 $('folder-save').onclick = async () => {
@@ -445,7 +567,7 @@ function frame(dt) {
   }
   if (SCREEN && !REF) {
     // A display doesn't scroll: when the page changes it flashes and redraws, like e-ink.
-    if (pos.y !== pos.ty) { pos.y = pos.ty; pos.x = pos.tx; dirty = true; flashEl?.animate([{opacity: 0, background: '#111'}, {opacity: .92, background: '#111', offset: .25}, {opacity: .9, background: '#f4f4ef', offset: .55}, {opacity: 0, background: '#f4f4ef'}], {duration: 360, easing: 'linear'}); }
+    if (pos.y !== pos.ty) { pos.y = pos.ty; pos.x = pos.tx; dirty = true; { const [c1, c2] = SC.flashColors ?? ['#111', '#f4f4ef']; flashEl?.animate([{opacity: 0, background: c1}, {opacity: SC.flashOpacity ?? .92, background: c1, offset: .25}, {opacity: (SC.flashOpacity ?? .92) * .95, background: c2, offset: .55}, {opacity: 0, background: c2}], {duration: SC.flashMs ?? 360, easing: 'linear'}); } }
     const L = lines.at(-1), cy = PP.y + pos.y + L.y;
     caret.style.left = px(PP.x + MARGIN + L.w + (SC.caretGap ?? 3));
     caret.style.top = px(cy - CARET_H / 2);

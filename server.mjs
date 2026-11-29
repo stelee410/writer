@@ -91,7 +91,7 @@ async function useFolder(input){
  if((await git('status','--porcelain')).stdout)schedule();
  return {dir,message:existing?'已打开这个文件夹里已有的稿件':'稿件和版本历史已复制到新文件夹'};
 }
-const server=http.createServer(async(req,res)=>{const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))};try{if(req.headers.host!==`127.0.0.1:${port}`&&req.headers.host!==`localhost:${port}`)return send(403,{error:'Invalid host'});if(req.method==='POST'){if(req.headers.origin&& ![`http://127.0.0.1:${port}`,`http://localhost:${port}`].includes(req.headers.origin))return send(403,{error:'Invalid origin'});if(req.headers['content-type']!=='application/json')return send(415,{error:'JSON required'});let body='';for await(const c of req){body+=c;if(body.length>2000000)return send(413,{error:'稿件过大'})}if(req.url==='/api/draft'){
+const server=http.createServer(async(req,res)=>{const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))};try{if(req.headers.host!==`127.0.0.1:${port}`&&req.headers.host!==`localhost:${port}`)return send(403,{error:'Invalid host'});if(req.method==='POST'){if(req.headers.origin&& ![`http://127.0.0.1:${port}`,`http://localhost:${port}`].includes(req.headers.origin))return send(403,{error:'Invalid origin'});if(req.headers['content-type']!=='application/json')return send(415,{error:'JSON required'});let body='';for await(const c of req){body+=c;if(body.length>(req.url==='/api/decal'?40000000:2000000))return send(413,{error:req.url==='/api/decal'?'图片太大':'稿件过大'})}if(req.url==='/api/draft'){
  const d=JSON.parse(body);
  if(typeof d.text!=='string')return send(400,{error:'Invalid draft'});
  await serialize(async()=>{
@@ -114,6 +114,19 @@ if(req.url==='/api/open'){
   schedule();
   return {draft:await readDraft()};
  }));
+}
+// Decal slots: save a cropped PNG from the editor, or remove one.
+if(req.url==='/api/decal'||req.url==='/api/decal-delete'){
+ const d=JSON.parse(body),theme=String(d.theme||''),file=String(d.file||'');
+ if(!/^[a-z0-9-]+$/.test(theme)||path.basename(file)!==file||!/^[\w-]+\.png$/.test(file))return send(400,{error:'贴画位不对'});
+ const dir=path.join(path.dirname(defaultRepo),'decals',theme);
+ if(req.url==='/api/decal-delete'){await rm(path.join(dir,file),{force:true});return send(200,{deleted:true})}
+ const m=String(d.data||'').match(/^data:image\/png;base64,(.+)$/);
+ if(!m)return send(400,{error:'需要 PNG 图片'});
+ await mkdir(dir,{recursive:true});
+ await writeFile(path.join(dir,file+'.tmp'),Buffer.from(m[1],'base64'));
+ await rename(path.join(dir,file+'.tmp'),path.join(dir,file));
+ return send(200,{saved:true});
 }
 // Delete a sheet. Git keeps it in history; if it was the open one, a blank sheet is fed in.
 if(req.url==='/api/delete'){
@@ -155,8 +168,16 @@ if(req.url==='/api/remote'){
  }));
 }return send(404,{error:'Not found'})}if(req.url==='/api/draft')return send(200,{draft:await readDraft(),ai:!!env.OPENAI_API_KEY,error:lastError});if(req.url==='/api/remote')return send(200,{url:await remoteUrl()});
 if(req.url==='/api/folder')return send(200,{dir:repo});
-if(req.url==='/api/papers'){const d=await readDraft();return send(200,{papers:await listPapers(),history:await history(d?.file),dir:repo})}// Static files: only known types, only inside dist.
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8'};
+if(req.url==='/api/papers'){const d=await readDraft();return send(200,{papers:await listPapers(),history:await history(d?.file),dir:repo})}// Decals: artwork the user supplies for a theme's decal slots, kept beside the manuscripts
+// (never inside the app), e.g. ~/Library/Application Support/Writer/decals/cyber/left.png
+const decalsDir=path.join(path.dirname(defaultRepo),'decals');
+if(req.url==='/api/decals')return send(200,{dir:decalsDir});
+{const m=req.url.split('?')[0].match(/^\/decals\/([a-z0-9-]+)\/([^/]+)$/);
+ if(m){const file=decodeURIComponent(m[2]),ext=path.extname(file).toLowerCase(),ct={'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp'}[ext];
+  if(!ct||path.basename(file)!==file)return send(404,{error:'Not found'});
+  try{const data=await readFile(path.join(decalsDir,m[1],file));res.setHeader('Content-Type',ct);res.setHeader('Cache-Control','no-cache');return res.end(data)}catch{return send(404,{error:'Not found'})}}}
+// Static files: only known types, only inside dist.
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.otf':'font/otf','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8'};
 const rel=decodeURIComponent((req.url.split('?')[0]==='/'?'/index.html':req.url.split('?')[0])).replace(/^\/+/,'');
 const file=path.resolve(root,'dist',rel),base=path.resolve(root,'dist');
 if(!file.startsWith(base+path.sep)||!types[path.extname(file)])return send(404,{error:'Not found'});

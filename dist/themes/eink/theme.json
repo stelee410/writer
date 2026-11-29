@@ -29,7 +29,7 @@
  },
  "inkZ": 4,
  "text": {
-  "font": "\"Songti SC\",\"STSong\",serif",
+  "font": "\"Writer Serif\",\"Songti SC\",serif",
   "ink": [
    20,
    21,
@@ -47,8 +47,8 @@
   "afterTitle": 74,
   "pitch": 39,
   "empty": 37,
-  "stroke": 0.75,
-  "titleStroke": 0.9
+  "stroke": 0.3,
+  "titleStroke": 0.35
  },
  "layers": [
   {

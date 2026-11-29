@@ -3,7 +3,7 @@
  "brand": "Writer",
  "print": [
   792,
-  550
+  722
  ],
  "paper": {
   "x": 299,
@@ -15,7 +15,7 @@
   "clipBottom": 746
  },
  "text": {
-  "font": "\"Songti SC\",\"STSong\",serif",
+  "font": "\"Writer Serif\",\"Songti SC\",serif",
   "ink": [
    22,
    19,
@@ -36,15 +36,17 @@
   "refCaret": [
    583,
    536
-  ]
+  ],
+  "stroke": 0.12,
+  "titleStroke": 0.15
  },
  "layers": [
   {
-   "src": "assets/machine.png",
+   "src": "assets/machine-lift.png",
    "x": 170,
-   "y": 660,
+   "y": 628,
    "w": 1325,
-   "h": 288,
+   "h": 320,
    "z": 3
   },
   {
@@ -54,6 +56,14 @@
    "w": 220,
    "h": 46,
    "z": 5
+  },
+  {
+   "src": "assets/guide.png",
+   "x": 744,
+   "y": 694,
+   "w": 98,
+   "h": 74,
+   "z": 7
   },
   {
    "src": "assets/lever.png",
