@@ -44,6 +44,14 @@ function typewriterSample(rate,kind,variation=1){
 let ctx,out,bank=new Map();
 export let volume=.35;
 export function setVolume(v){volume=v;if(out)out.gain.value=v}
+// WebKit only lets audio start inside a user gesture. Call this from key/pointer handlers so
+// the context is running by the time a typed character is struck a few frames later.
+export function unlock(){
+ try{
+  if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=volume;out.connect(ctx.destination)}
+  if(ctx.state!=='running')ctx.resume().catch(()=>{});
+ }catch{}
+}
 export function sound(kind='key'){
  try{
   if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=volume;out.connect(ctx.destination)}

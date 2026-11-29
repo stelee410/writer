@@ -12,7 +12,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, NSWind
   NSApp.mainMenu=menu
   hud.onStop={[weak self] in self?.toggleRecording()}
   recorder.onStopped={[weak self] error in self?.recordingEnded(url:nil,error:error)}
-  let config=WKWebViewConfiguration();config.userContentController.add(self,name:"native");config.preferences.javaScriptCanOpenWindowsAutomatically=false
+  let config=WKWebViewConfiguration();config.userContentController.add(self,name:"native");config.preferences.javaScriptCanOpenWindowsAutomatically=false;config.mediaTypesRequiringUserActionForPlayback=[]
   web=WKWebView(frame:.zero,configuration:config);web.uiDelegate=self
   window=NSWindow(contentRect:NSRect(x:0,y:0,width:1268,height:794),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false);window.title="Writer";window.contentView=web;window.delegate=self;window.collectionBehavior = .fullScreenPrimary;window.center();window.makeKeyAndOrderFront(nil);NSApp.activate(ignoringOtherApps:true)
   web.loadHTMLString("<body style='background:#dfdbd9;color:#2b2a29;font:300 22px 'Avenir Next';letter-spacing:.3em;text-align:center;padding-top:30vh'>writer<br><small>正在准备纸张……</small></body>",baseURL:nil)

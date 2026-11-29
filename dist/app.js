@@ -2,7 +2,7 @@
 // particular machine — layout, artwork, controls and the mechanism come from a theme pack
 // in themes/<id>/ (theme.json + theme.css + assets).
 import {buildMechanism} from './mechanism.js';
-import {sound, setVolume} from './sound.js';
+import {sound, setVolume, unlock} from './sound.js';
 
 const Q = new URLSearchParams(location.search);
 const SHOT = Q.has('shot');
@@ -230,18 +230,19 @@ function keepEnd() { const n = input.value.length; if (input.selectionStart !== 
 // interrupting the composition and the composing state can get stuck. The state also
 // heals itself from every input/key event, so it can never wedge the page.
 input.addEventListener('compositionstart', () => { composing = true; });
-input.addEventListener('compositionend', () => { composing = false; setTimeout(() => { if (!composing) keepEnd(); }, 0); save(); });
+input.addEventListener('compositionend', () => { unlock(); composing = false; setTimeout(() => { if (!composing) keepEnd(); }, 0); save(); });
 input.addEventListener('input', e => {
   composing = !!e.isComposing;
   if (!composing) keepEnd();
   save(); caret.classList.remove('blink'); clearTimeout(input._b); input._b = setTimeout(() => caret.classList.add('blink'), 900);
 });
 input.addEventListener('keydown', e => {
+  unlock();
   if (!e.isComposing && e.keyCode !== 229) composing = false;
   if (!composing && /^Arrow|^Home$|^End$|^Page/.test(e.key)) e.preventDefault();
 });
 input.addEventListener('blur', () => { composing = false; });
-addEventListener('pointerdown', e => { if (!e.target.closest('dialog')) setTimeout(() => input.focus({preventScroll: true}), 0); });
+addEventListener('pointerdown', e => { unlock(); if (!e.target.closest('dialog')) setTimeout(() => input.focus({preventScroll: true}), 0); });
 
 // ───────── storage: the local Writer service (git), falling back to this browser ─────────
 const post = (url, body = {}) => fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(d.error || '本地服务出错'), {data: d}); return d; });
