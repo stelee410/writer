@@ -1,0 +1,162 @@
+{
+ "name": "电子纸",
+ "brand": "writer",
+ "mode": "screen",
+ "print": [
+  381,
+  547
+ ],
+ "paper": {
+  "x": 277,
+  "y": 104,
+  "w": 1033,
+  "h": 644,
+  "margin": 102,
+  "clipTop": 156,
+  "clipBottom": 706
+ },
+ "screen": {
+  "flash": [
+   276,
+   103,
+   1036,
+   646
+  ],
+  "flashRadius": 14,
+  "caretGap": 1,
+  "bottom": 690,
+  "firstY": 86
+ },
+ "inkZ": 4,
+ "text": {
+  "font": "\"Songti SC\",\"STSong\",serif",
+  "ink": [
+   20,
+   21,
+   19
+  ],
+  "body": [
+   24.2,
+   27.3
+  ],
+  "title": [
+   34.5,
+   38.2
+  ],
+  "titleY": 101,
+  "afterTitle": 74,
+  "pitch": 39,
+  "empty": 37,
+  "stroke": 0.75,
+  "titleStroke": 0.9
+ },
+ "layers": [
+  {
+   "src": "assets/device.png",
+   "x": 195,
+   "y": 74,
+   "w": 1197,
+   "h": 871,
+   "z": 3
+  }
+ ],
+ "texts": [
+  {
+   "id": "lcdPage",
+   "x": 325,
+   "y": 847,
+   "w": 76,
+   "h": 24,
+   "tpl": "PAGE {page}"
+  },
+  {
+   "id": "lcdWords",
+   "x": 426,
+   "y": 847,
+   "w": 108,
+   "h": 24,
+   "tpl": "{words} WORDS"
+  },
+  {
+   "id": "pageOf",
+   "x": 1196,
+   "y": 709,
+   "w": 86,
+   "h": 26,
+   "tpl": "{page} / {pages}",
+   "align": "right"
+  }
+ ],
+ "controls": [
+  {
+   "id": "kUp",
+   "kind": "button",
+   "action": "pageUp",
+   "src": "assets/up.png",
+   "x": 1019,
+   "y": 825,
+   "w": 35,
+   "h": 33
+  },
+  {
+   "id": "kDown",
+   "kind": "button",
+   "action": "pageDown",
+   "src": "assets/down.png",
+   "x": 1019,
+   "y": 858,
+   "w": 35,
+   "h": 34
+  },
+  {
+   "id": "kDoc",
+   "kind": "button",
+   "action": "papers",
+   "src": "assets/doc.png",
+   "x": 1073,
+   "y": 833,
+   "w": 49,
+   "h": 49
+  },
+  {
+   "id": "kList",
+   "kind": "button",
+   "action": "papers",
+   "src": "assets/list.png",
+   "x": 1128,
+   "y": 833,
+   "w": 49,
+   "h": 49
+  },
+  {
+   "id": "kSearch",
+   "kind": "button",
+   "action": "none",
+   "src": "assets/search.png",
+   "x": 1182,
+   "y": 833,
+   "w": 49,
+   "h": 49
+  },
+  {
+   "id": "kRet",
+   "kind": "button",
+   "action": "return",
+   "src": "assets/ret.png",
+   "x": 1237,
+   "y": 833,
+   "w": 50,
+   "h": 49
+  },
+  {
+   "id": "kPower",
+   "kind": "button",
+   "action": "focus",
+   "src": "assets/power.png",
+   "x": 1308,
+   "y": 838,
+   "w": 43,
+   "h": 43
+  }
+ ]
+}

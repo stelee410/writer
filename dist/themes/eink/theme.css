@@ -1,0 +1,15 @@
+/* 电子纸: a matte e-ink slate. The page stays; the cursor moves; full pages flip. */
+:root{--page:#dfdad6;--hdr:#e0dbd7;--hdr-line:#888481;--ftr:#ddd8d4;--ftr-line:#888481;--ui:#1f1f1e;--ui-dim:#8d8986;--caret:#111;--dlg-bg:#f4f3ef}
+#brand{left:36px;top:10px;font:600 23px/28px "Helvetica Neue","Avenir Next",sans-serif;letter-spacing:.01em;color:#1d1d1c}
+#bar{left:139px}
+#doc{left:173px}
+#saved{left:312px}
+#caret{width:9px!important;height:25px}
+.menu{padding-left:32px}
+.menu::before{content:"";position:absolute;left:0;top:0;width:24px;height:24px;background:currentColor;-webkit-mask:var(--ico) center/22px no-repeat;mask:var(--ico) center/22px no-repeat}
+#m1{left:1257px;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M6 3h8l4 4v14H6z'/%3E%3Cpath d='M14 3v4h4M9 11h6M9 14h6M9 17h6'/%3E%3C/svg%3E")}
+#m2{left:1369px;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E")}
+#m3{left:1482px;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v7h14v-7'/%3E%3C/svg%3E")}
+.live{font:400 17.5px/24px "Andale Mono","Silom",monospace;color:#23251f;letter-spacing:.01em;white-space:nowrap}
+#pageOf{font:500 17px/26px "Helvetica Neue",sans-serif;color:#1d1d1c;letter-spacing:.04em}
+#machine .layer:first-child{filter:drop-shadow(0 14px 22px rgba(40,34,30,.28)) drop-shadow(0 2px 3px rgba(40,34,30,.25))}

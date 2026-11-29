@@ -1,4 +1,18 @@
 [
-  {"id": "porcelain", "name": "白瓷纪元"},
-  {"id": "vintage", "name": "旧日书房"}
+  {
+    "id": "porcelain",
+    "name": "白瓷纪元"
+  },
+  {
+    "id": "vintage",
+    "name": "旧日书房"
+  },
+  {
+    "id": "eink",
+    "name": "电子纸"
+  },
+  {
+    "id": "wasteland",
+    "name": "废土终端"
+  }
 ]

@@ -115,6 +115,20 @@ if(req.url==='/api/open'){
   return {draft:await readDraft()};
  }));
 }
+// Delete a sheet. Git keeps it in history; if it was the open one, a blank sheet is fed in.
+if(req.url==='/api/delete'){
+ const file=String(JSON.parse(body).file||'');
+ if(path.basename(file)!==file||!file.endsWith('.md'))return send(400,{error:'Invalid file'});
+ if(!await exists(file))return send(404,{error:'这张稿纸已经不在了'});
+ return send(200,await serialize(async()=>{
+  const d=await readDraft();
+  await rm(path.join(repo,file),{force:true});
+  const current=d?.file===file;
+  if(current)await writeDraft('',d?.theme,null);
+  const sealed=await commit('删除《'+file.replace(/\.md$/,'')+'》');
+  return {current,...sealed,...await push()};
+ }));
+}
 // Change paper: seal the current sheet into the repository, then start a blank one.
 if(req.url==='/api/new')return send(200,await serialize(async()=>{
  const d=await readDraft();
@@ -142,7 +156,7 @@ if(req.url==='/api/remote'){
 }return send(404,{error:'Not found'})}if(req.url==='/api/draft')return send(200,{draft:await readDraft(),ai:!!env.OPENAI_API_KEY,error:lastError});if(req.url==='/api/remote')return send(200,{url:await remoteUrl()});
 if(req.url==='/api/folder')return send(200,{dir:repo});
 if(req.url==='/api/papers'){const d=await readDraft();return send(200,{papers:await listPapers(),history:await history(d?.file),dir:repo})}// Static files: only known types, only inside dist.
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8'};
 const rel=decodeURIComponent((req.url.split('?')[0]==='/'?'/index.html':req.url.split('?')[0])).replace(/^\/+/,'');
 const file=path.resolve(root,'dist',rel),base=path.resolve(root,'dist');
 if(!file.startsWith(base+path.sep)||!types[path.extname(file)])return send(404,{error:'Not found'});

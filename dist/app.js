@@ -32,6 +32,11 @@ const MARGIN = PP.margin, MAXW = PP.w - 2 * MARGIN;
 const BODY = {size: TX.body[0], adv: TX.body[1]}, TITLE = {size: TX.title[0], adv: TX.title[1]};
 const {titleY: TITLE_Y, afterTitle: AFTER_TITLE, pitch: PITCH, empty: EMPTY} = TX;
 const CLIP_H = PP.clipBottom - PP.clipTop;
+// Two kinds of machine: 'paper' — a typewriter, the sheet moves and the print point stays;
+// 'screen' — a display, the page stays put and the cursor moves; full pages flip.
+const SCREEN = TH.mode === 'screen';
+const SC = TH.screen || {};
+if (SCREEN) { paper.style.display = 'none'; $('clip').style.zIndex = TH.inkZ ?? 4; }
 Object.assign($('clip').style, {top: PP.clipTop + 'px', height: CLIP_H + 'px'});
 Object.assign(paper.style, {width: PP.w + 'px', height: PP.h + 'px'});
 
@@ -45,11 +50,25 @@ for (const L of TH.layers) {
   if (L.role === 'lever') { leverEl = img; leverSpec = L; img.style.transformOrigin = `${L.pivot[0]}px ${L.pivot[1]}px`; }
   machine.append(img);
 }
-const MB = TH.mechanism.box;
-const mv = el('canvas', '', {left: px(MB[0]), top: px(MB[1]), width: px(MB[2]), height: px(MB[3]), zIndex: 4});
-mv.id = 'mv'; machine.append(mv);
-const needleEl = el('div', '', {left: px(TH.gauge.x), top: px(TH.gauge.y), zIndex: 6});
-needleEl.id = 'needle'; needleEl.append(el('i'), el('b')); machine.append(needleEl);
+const MB = TH.mechanism?.box;
+let mv = null;
+if (MB) { mv = el('canvas', '', {left: px(MB[0]), top: px(MB[1]), width: px(MB[2]), height: px(MB[3]), zIndex: 4}); mv.id = 'mv'; machine.append(mv); }
+let needleEl = null;
+if (TH.gauge) { needleEl = el('div', '', {left: px(TH.gauge.x), top: px(TH.gauge.y), zIndex: 6}); needleEl.id = 'needle'; needleEl.append(el('i'), el('b')); machine.append(needleEl); }
+// Live text a theme draws onto its machine (an LCD, a page counter…): {page} {pages} {words} {title}.
+const liveTexts = (TH.texts || []).map(T => {
+  const e = el('div', 'live', {left: px(T.x), top: px(T.y), width: px(T.w), height: px(T.h), zIndex: T.z ?? 6, textAlign: T.align || 'left'});
+  e.id = T.id; e.tpl = T.tpl; machine.append(e); return e;
+});
+// Indicator lamps: steady glow that flares on each strike.
+const lamps = (TH.lamps || []).map(Lp => {
+  const e = el('div', 'lamp', {left: px(Lp.x - Lp.r), top: px(Lp.y - Lp.r), width: px(Lp.r * 2), height: px(Lp.r * 2), zIndex: Lp.z ?? 6, borderRadius: '50%', pointerEvents: 'none', mixBlendMode: 'screen',
+    background: `radial-gradient(circle, ${Lp.color} 0%, ${Lp.color}88 30%, transparent 70%)`, opacity: Lp.base ?? .3});
+  e.spec = Lp; machine.append(e); return e;
+});
+let lampKick = 0;
+let flashEl = null;
+if (SC.flash) { flashEl = el('div', '', {left: px(SC.flash[0]), top: px(SC.flash[1]), width: px(SC.flash[2]), height: px(SC.flash[3]), zIndex: 8, pointerEvents: 'none', opacity: 0, borderRadius: px(SC.flashRadius ?? 0)}); flashEl.id = 'flash'; machine.append(flashEl); }
 const controls = {};
 for (const C of TH.controls) {
   const c = el(C.src ? 'img' : 'div', 'ctl', {left: px(C.x), top: px(C.y), width: px(C.w), height: px(C.h), zIndex: C.z ?? 6});
@@ -60,6 +79,7 @@ for (const C of TH.controls) {
 }
 const caret = $('caret');
 Object.assign(caret.style, {left: px(PRINT_X), top: px(PRINT_Y - 13.5), zIndex: 9});
+const CARET_H = parseFloat(getComputedStyle(caret).height) || 27;
 
 // ───────── stage fit ─────────
 let scale = 1, dirty = true;
@@ -104,6 +124,14 @@ function layout(chars) {
     const empty = !lines[i].items.length && i < lines.length - 1;
     lines[i].y = lines[i - 1].y + (lines[i - 1].title ? AFTER_TITLE : empty ? EMPTY : PITCH);
   }
+  // Screen pages break between whole lines; each later page starts at the first-line slot.
+  if (SCREEN) {
+    let page = 0, off = 0; lines.offs = [0];
+    for (const L of lines) {
+      if (PP.y + L.y + off > SC.bottom) { page++; off = SC.firstY - L.y; lines.offs.push(off); }
+      L.page = page;
+    }
+  }
   return lines;
 }
 
@@ -112,8 +140,11 @@ let printed = [], lines = layout([]), wrapPending = false, composing = false, bu
 const pos = {x: 0, y: 0, tx: 0, ty: 0, rateX: 30};
 const strikes = [];
 let returnAt = -1e9, soundOn = true;
+let viewPage = null;
+
 function target() {
   const L = lines.at(-1);
+  if (SCREEN) { pos.tx = 0; pos.ty = lines.offs[viewPage ?? L.page]; return; }
   pos.tx = PRINT_X - MARGIN - L.w - PP.x;
   pos.ty = PRINT_Y - L.y - PP.y;
   if (wrapPending) { pos.tx = PRINT_X - MARGIN - PP.x; pos.ty -= PITCH; }
@@ -122,11 +153,15 @@ function relayout(rate) { lines = layout(printed); target(); if (rate) pos.rateX
 function updateMeta() {
   $('count').textContent = `${printed.filter(c => c.trim()).length} 字`;
   $('doc').textContent = lines[0].items.map(i => i.ch).join('') || '未命名';
-  const page = Math.floor(Math.max(0, lines.at(-1).y - TITLE_Y) / (PITCH * 28)) + 1;
-  $('page').textContent = `第 ${String(page).padStart(2, '0')} 页`;
+  const two = n => String(n).padStart(2, '0');
+  const page = SCREEN ? lines.at(-1).page + 1 : Math.floor(Math.max(0, lines.at(-1).y - TITLE_Y) / (PITCH * 28)) + 1;
+  const pages = page, shown = SCREEN ? (viewPage ?? page - 1) + 1 : page;
+  $('page').textContent = `第 ${two(shown)} 页`;
+  const vars = {page: two(shown), pages: two(pages), words: printed.filter(c => c.trim()).length, title: $('doc').textContent, status: $('saved').textContent === '保存中' ? 'SAVING...' : $('saved').textContent === '未能保存' ? 'SAVE ERROR' : 'SYSTEM READY'};
+  for (const e of liveTexts) e.textContent = e.tpl.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 }
 
-const mech = buildMechanism(mv, TH.mechanism, MB);
+const mech = MB ? buildMechanism(mv, TH.mechanism, MB) : {pressure: 0, strike() {}, carriageReturn() {}, update() {}, resize() {}};
 function startStrike(ch) { strikes.push({t0: now, ch, hit: false}); if (soundOn) sound('key'); }
 function startReturn() { returnAt = now; if (soundOn) sound('return'); mech.carriageReturn(); }
 function pump() {
@@ -138,6 +173,7 @@ function pump() {
   if (k === tgt.length || composing) return;
   if (tgt.length - k > 30) { printed = tgt.slice(0, tgt.length - 3); relayout(10); return; }
   const ch = tgt[k];
+  if (SCREEN) { viewPage = null; if (ch === '\n') { printed.push(ch); relayout(); if (soundOn) sound('key'); busyUntil = now + 40; } else { startStrike(ch); busyUntil = now + 30; } return; }
   if (ch === '\n') { printed.push(ch); wrapPending = false; relayout(7); startReturn(); busyUntil = now + 480; return; }
   const L = lines.at(-1), m = L.title ? TITLE : BODY, a = m.adv * (wide(ch) ? 1 : .5);
   if (!wrapPending && L.w + a > MAXW + .1) { wrapPending = true; target(); pos.rateX = 7; startReturn(); busyUntil = now + 480; return; }
@@ -155,7 +191,9 @@ function drawInk() {
   ctx.setTransform(k, 0, 0, k, 0, -PP.clipTop * k);
   const x0 = PP.x + pos.x + MARGIN, y0 = PP.y + pos.y;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const shownPage = SCREEN ? (viewPage ?? lines.at(-1).page) : -1;
   for (const L of lines) {
+    if (SCREEN && L.page !== shownPage) continue;
     const y = y0 + L.y;
     if (y < PP.clipTop - 30 || y > PP.clipBottom + 30) continue;
     const m = L.title ? TITLE : BODY;
@@ -163,7 +201,7 @@ function drawInk() {
     L.items.forEach((it, i) => {
       const h = hash(Math.round(L.y), i + it.ch.codePointAt(0));
       const c = `rgba(${IR},${IG},${IB},${.86 + .14 * h})`, X = x0 + it.x + it.a / 2 + (h - .5) * .5, Y = y + (hash(i, Math.round(L.y)) - .5) * .7;
-      ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineWidth = L.title ? .55 : .4;
+      ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineWidth = L.title ? (TX.titleStroke ?? .55) : (TX.stroke ?? .4);
       ctx.fillText(it.ch, X, Y); ctx.strokeText(it.ch, X, Y);
     });
   }
@@ -193,14 +231,14 @@ addEventListener('pointerdown', e => { if (!e.target.closest('dialog')) setTimeo
 // ───────── storage: the local Writer service (git), falling back to this browser ─────────
 const post = (url, body = {}) => fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(d.error || '本地服务出错'), {data: d}); return d; });
 let saveT, saving = Promise.resolve(), ready = false;
-function save() { if (!ready) return; $('saved').textContent = '保存中'; clearTimeout(saveT); saveT = setTimeout(flush, 500); }
+function save() { if (!ready) return; $('saved').textContent = '保存中'; updateMeta(); clearTimeout(saveT); saveT = setTimeout(flush, 500); }
 function flush() {
   clearTimeout(saveT);
   const text = input.value;
   try { localStorage.setItem(STORE, text); } catch {}
   if (!SERVER) { $('saved').textContent = '已保存'; return Promise.resolve(); }
   saving = saving.catch(() => {}).then(() => post('/api/draft', {text, theme: themeId}))
-    .then(() => { $('saved').textContent = '已保存'; }, () => { $('saved').textContent = '未能保存'; });
+    .then(() => { $('saved').textContent = '已保存'; updateMeta(); }, () => { $('saved').textContent = '未能保存'; updateMeta(); });
   return saving;
 }
 addEventListener('pagehide', () => { if (ready && SERVER) fetch('/api/draft', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text: input.value, theme: themeId}), keepalive: true}).catch(() => {}); });
@@ -244,7 +282,14 @@ async function feed() {
   finally { feeding = false; input.focus({preventScroll: true}); }
 }
 function carriageReturn() { input.setRangeText('\n', input.value.length, input.value.length, 'end'); input.dispatchEvent(new Event('input')); }
-const ACTIONS = {sound: () => setSound(!soundOn), feed, return: carriageReturn};
+function turnPage(d) {
+  if (!SCREEN) return;
+  const last = lines.at(-1).page;
+  viewPage = Math.min(last, Math.max(0, (viewPage ?? last) + d));
+  if (viewPage === last) viewPage = null;
+  target(); updateMeta(); dirty = true;
+}
+const ACTIONS = {sound: () => setSound(!soundOn), feed, return: carriageReturn, papers: () => showPapers(), focus: () => $('m2').onclick(), pageUp: () => turnPage(-1), pageDown: () => turnPage(1)};
 for (const [action, c] of Object.entries(controls)) {
   c.addEventListener('click', () => ACTIONS[action]?.());
   if (c.spec.kind === 'button') {
@@ -276,7 +321,21 @@ async function showPapers() {
       const li = row('li'), b = row('button'); b.type = 'button'; if (p.current) b.className = 'cur';
       b.append(row('b', '', p.title), row('small', '', p.words + ' 字 · ' + when(p.changed)));
       b.onclick = () => openPaper(p.file, p.current);
-      li.append(b); return li;
+      // Delete takes two clicks: the first arms it, the second confirms.
+      const del = row('button', 'del', '删除'); del.type = 'button'; del.title = '删除这张稿纸';
+      del.onclick = async e => {
+        e.stopPropagation();
+        if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = '确认删除'; setTimeout(() => { del.classList.remove('armed'); del.textContent = '删除'; }, 3000); return; }
+        del.disabled = true;
+        try {
+          await flush();
+          const d = await post('/api/delete', {file: p.file});
+          if (d.current) { $('papers').close(); await rollOut(); feedIn(''); }
+          notify(`已删除《${p.title}》` + (d.hash ? '，Git 里仍保留历史' : '') + (d.pushed ? ' · 已推送' : '') + (d.pushError ? ' · ' + d.pushError : ''));
+          if (!d.current) showPapers();
+        } catch (err) { notify('删除失败：' + err.message); del.disabled = false; }
+      };
+      li.append(b, del); return li;
     }) : [row('li', 'empty', '还没有稿件')]));
     $('history-list').replaceChildren(...(d.history.length ? d.history.slice(0, 12).map(h => { const li = row('li'); li.append(row('span', '', h.message), row('small', '', h.date)); return li; }) : [row('li', 'empty', '还没有存档过')]));
     $('papers').showModal();
@@ -289,6 +348,30 @@ async function openPaper(file, current) {
   catch (e) { notify('打开失败：' + e.message); }
 }
 $('m1').onclick = showPapers;
+
+// 录屏: in the Mac app the window is recorded natively (ScreenCaptureKit, with sound);
+// in a browser, the tab is recorded and downloaded.
+let mrec = null;
+window.recordState = on => { document.body.classList.toggle('recording', on); if (!native) $('rec').textContent = on ? '停止录屏' : '录屏'; };
+async function browserRecord() {
+  if (mrec) { mrec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({video: {frameRate: 60}, audio: true, preferCurrentTab: true, selfBrowserSurface: 'include'});
+    const type = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+    const chunks = [];
+    mrec = new MediaRecorder(stream, {mimeType: type, videoBitsPerSecond: 12e6});
+    mrec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    mrec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, {type}));
+      a.download = `Writer 录屏 ${new Date().toLocaleString('zh-CN').replace(/[/:]/g, '-')}.${type.includes('mp4') ? 'mp4' : 'webm'}`; a.click();
+      mrec = null; window.recordState(false); notify('录屏已下载');
+    };
+    stream.getVideoTracks()[0].onended = () => mrec?.stop();
+    mrec.start(1000); window.recordState(true);
+  } catch { notify('没有开始录屏'); }
+}
+$('rec').onclick = () => native ? native.postMessage('record') : browserRecord();
 $('papers').addEventListener('close', () => input.focus({preventScroll: true}));
 $('do-feed').onclick = () => { $('papers').close(); feed(); };
 $('do-commit').onclick = async () => {
@@ -350,17 +433,24 @@ document.body.classList.remove('loading');
 // ───────── animation ─────────
 const ease = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const smooth = t => t * t * (3 - 2 * t);
-const G = TH.gauge;
+const G = TH.gauge || {zero: 0, perBar: 0, pose: 0};
 let needle = G.zero - .15 * G.perBar, needleV = 0;
 function frame(dt) {
   now += dt * 1000;
   pump();
   for (let i = strikes.length - 1; i >= 0; i--) {
     const s = strikes[i];
-    if (!s.hit && now - s.t0 >= 52) { s.hit = true; printed.push(s.ch); wrapPending = false; relayout(34); mech.strike(); }
+    if (!s.hit && now - s.t0 >= (SCREEN ? 25 : 52)) { s.hit = true; printed.push(s.ch); wrapPending = false; relayout(34); mech.strike(); lampKick = 1; }
     if (now - s.t0 > 60) strikes.splice(i, 1);
   }
-  if (!REF) {
+  if (SCREEN && !REF) {
+    // A display doesn't scroll: when the page changes it flashes and redraws, like e-ink.
+    if (pos.y !== pos.ty) { pos.y = pos.ty; pos.x = pos.tx; dirty = true; flashEl?.animate([{opacity: 0, background: '#111'}, {opacity: .92, background: '#111', offset: .25}, {opacity: .9, background: '#f4f4ef', offset: .55}, {opacity: 0, background: '#f4f4ef'}], {duration: 360, easing: 'linear'}); }
+    const L = lines.at(-1), cy = PP.y + pos.y + L.y;
+    caret.style.left = px(PP.x + MARGIN + L.w + (SC.caretGap ?? 3));
+    caret.style.top = px(cy - CARET_H / 2);
+    caret.style.visibility = viewPage == null ? 'visible' : 'hidden';
+  } else if (!REF) {
     const ox = pos.x, oy = pos.y;
     pos.x += (pos.tx - pos.x) * (1 - Math.exp(-dt * pos.rateX));
     pos.y += (pos.ty - pos.y) * (1 - Math.exp(-dt * 11));
@@ -375,7 +465,9 @@ function frame(dt) {
   const ang = SHOT ? G.pose : G.zero - (.15 + mech.pressure * 1.6) * G.perBar;
   if (SHOT) needle = ang;
   needleV += ((ang - needle) * 220 - needleV * 17) * dt; needle += needleV * dt;
-  needleEl.style.transform = `rotate(${90 - needle}deg)`;
+  lampKick *= Math.exp(-dt / .14);
+  for (const e of lamps) e.style.opacity = (e.spec.base ?? .3) + (e.spec.flare ?? .7) * lampKick;
+  if (needleEl) needleEl.style.transform = `rotate(${90 - needle}deg)`;
   mech.update(dt, (PRINT_X - MARGIN - PP.x - pos.x) / BODY.adv);
   if (dirty) { drawInk(); dirty = false; }
 }

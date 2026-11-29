@@ -204,7 +204,7 @@ export function buildMechanism(canvas, spec, box) {
   }
   if (spec.flywheel) {
     const F = spec.flywheel; FC = V2(...F.at); CRANK = F.crank ?? 5.5;
-    rod = add(new THREE.CylinderGeometry(F.rodR ?? 3, F.rodR ?? 3, 1, 20).rotateZ(Math.PI / 2).translate(.5, 0, 0), mat(F.rodMetal ?? 'polished'), scene, [0, 0, 12]);
+    if (F.rod !== false) rod = add(new THREE.CylinderGeometry(F.rodR ?? 3, F.rodR ?? 3, 1, 20).rotateZ(Math.PI / 2).translate(.5, 0, 0), mat(F.rodMetal ?? 'polished'), scene, [0, 0, 12]);
     fly = group(FC.x, FC.y, 4);
     const N = F.knurl ?? 84, sh = new THREE.Shape(), Ro = F.R, Ri = F.R - (F.toothDepth ?? 1.9), s = TAU / N;
     for (let i = 0; i < N; i++) [[Ri, 0], [Ro, .3], [Ro, .55], [Ri, .85]].forEach(([r, f], k) => { const x = r * Math.cos((i + f) * s), y = r * Math.sin((i + f) * s); if (!i && !k) sh.moveTo(x, y); else sh.lineTo(x, y); });
@@ -212,7 +212,13 @@ export function buildMechanism(canvas, spec, box) {
     add(extrude(sh, 3.2, .35, 1, 4), mat(F.rimMetal ?? 'dark'), fly);
     const fr = F.R - 4;
     add(lathe([[fr - 3.5, 0], [fr, 0], [fr, 3.6], [fr - 1.5, 4.6], [fr - 3.5, 4.8]], 128), mat(F.faceEdge ?? 'face'), fly, [0, 0, .2]);
-    add(remap(new THREE.CircleGeometry(fr - 1.3, 128), fr), new THREE.MeshStandardMaterial({color: P[F.faceMetal ?? 'face'] ?? F.faceMetal, metalness: 1, roughness: .3, roughnessMap: T.circR, normalMap: T.circN, normalScale: V2(.6, .6)}), fly, [0, 0, 5]);
+    const faceMat = new THREE.MeshStandardMaterial({color: P[F.faceMetal ?? 'face'] ?? F.faceMetal, metalness: 1, roughness: .3, roughnessMap: T.circR, normalMap: T.circN, normalScale: V2(.6, .6)});
+    if (F.spokes) {
+      // A spoked wheel: rim and arms instead of a solid face.
+      const ws = new THREE.Shape(); ws.absarc(0, 0, fr - .5, 0, TAU, false);
+      spokeHoles(ws, F.spokes, fr - 4.5, F.hubR ?? 7, F.spokeW ?? 3.4, (F.spokeAngle ?? 0) * Math.PI / 180);
+      add(remap(extrude(ws, 2.4, .5, 2, 64), fr), [faceMat, mat(F.faceEdge ?? 'face')], fly, [0, 0, 3]);
+    } else add(remap(new THREE.CircleGeometry(fr - 1.3, 128), fr), faceMat, fly, [0, 0, 5]);
     add(lathe([[0, 0], [9, 0], [9, 2], [7.6, 3.2], [5, 3.8], [0, 4]], 48), mat(F.hubMetal ?? 'polished'), fly, [0, 0, 6.8]);
     add(lathe([[0, 0], [2.6, 0], [2.6, 3], [0, 3.4]], 24), mat('dark'), fly, [CRANK, 0, 9.6]);
   }
@@ -264,7 +270,7 @@ export function buildMechanism(canvas, spec, box) {
         const L = FC.x - (CROSS ? CROSS.x : FC.x - 100);
         cx = pin.x - Math.sqrt(L * L - (pin.y + cy) ** 2);
         if (cross) cross.position.x = cx;
-        rod.position.set(cx, -cy, 12); const d = V2(pin.x - cx, pin.y + cy); rod.scale.x = d.length(); rod.rotation.z = Math.atan2(d.y, d.x);
+        if (rod) rod.position.set(cx, -cy, 12); const d = V2(pin.x - cx, pin.y + cy); if (rod) { rod.scale.x = d.length(); rod.rotation.z = Math.atan2(d.y, d.x); }
         if (lever) { const le = V2(cx + (LEV.to[0] - CROSS.x) - EC.x, -(LEV.to[1] - EC.y)); lever.rotation.z = Math.atan2(le.y, le.x); }
       }
       renderer.render(scene, camera);
