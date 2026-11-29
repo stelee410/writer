@@ -1,0 +1,245 @@
+{
+ "name": "旧日书房",
+ "brand": "Writer",
+ "print": [
+  792,
+  550
+ ],
+ "paper": {
+  "x": 299,
+  "y": 91,
+  "w": 987,
+  "h": 1396,
+  "margin": 115,
+  "clipTop": 51,
+  "clipBottom": 746
+ },
+ "text": {
+  "font": "\"Songti SC\",\"STSong\",serif",
+  "ink": [
+   22,
+   19,
+   17
+  ],
+  "body": [
+   25,
+   29.1
+  ],
+  "title": [
+   37.5,
+   40.8
+  ],
+  "titleY": 81,
+  "afterTitle": 85,
+  "pitch": 45,
+  "empty": 36,
+  "refCaret": [
+   583,
+   536
+  ]
+ },
+ "layers": [
+  {
+   "src": "assets/machine.png",
+   "x": 170,
+   "y": 660,
+   "w": 1325,
+   "h": 288,
+   "z": 3
+  },
+  {
+   "src": "assets/cock.png",
+   "x": 670,
+   "y": 848,
+   "w": 220,
+   "h": 46,
+   "z": 5
+  },
+  {
+   "src": "assets/lever.png",
+   "x": 1340,
+   "y": 662,
+   "w": 150,
+   "h": 114,
+   "z": 8,
+   "role": "lever",
+   "pivot": [
+    23,
+    106
+   ],
+   "swing": -12
+  }
+ ],
+ "gauge": {
+  "x": 358.3,
+  "y": 871.7,
+  "zero": 240,
+  "perBar": 120,
+  "pose": 145
+ },
+ "controls": [
+  {
+   "id": "returnkey",
+   "kind": "button",
+   "action": "return",
+   "src": "assets/key.png",
+   "x": 1158,
+   "y": 843,
+   "w": 85,
+   "h": 49,
+   "press": 1.4
+  },
+  {
+   "id": "soundknob",
+   "kind": "knob",
+   "action": "sound",
+   "src": "assets/knob.png",
+   "x": 1264,
+   "y": 854,
+   "w": 29,
+   "h": 29,
+   "on": 0,
+   "off": -55
+  }
+ ],
+ "mechanism": {
+  "box": [
+   432,
+   821,
+   708,
+   100
+  ],
+  "radius": 10,
+  "exposure": 0.95,
+  "palette": {
+   "metal": "#b8955c",
+   "edge": "#dcbd85",
+   "dark": "#7c5c2c",
+   "face": "#c9a96f",
+   "polished": "#d9c49a",
+   "rim": "#bf9550",
+   "silver": "#b9b2a6",
+   "spring": "#3d6bb0",
+   "springGlow": "#10264d",
+   "slot": "#3a2f22",
+   "silverFace": "#b3ada3"
+  },
+  "light": {
+   "color": "#fff1dc",
+   "intensity": 1.5
+  },
+  "shadow": 0.5,
+  "train": {
+   "module": 2.1,
+   "gears": [
+    {
+     "N": 41,
+     "at": [
+      515,
+      872.7
+     ],
+     "type": "spoked",
+     "spokes": 6,
+     "spokeAngle": 30,
+     "rimIn": 33,
+     "hub": 9,
+     "spokeW": 4.4,
+     "jewel": 4.2,
+     "z": 4
+    },
+    {
+     "N": 23,
+     "toward": [
+      586.7,
+      856.7
+     ],
+     "type": "dished",
+     "face": "face",
+     "z": 5,
+     "nut": true
+    },
+    {
+     "N": 22,
+     "toward": [
+      625,
+      887.3
+     ],
+     "type": "dished",
+     "jewel": 3.4,
+     "z": 4.5,
+     "key": false,
+     "face": "face"
+    }
+   ]
+  },
+  "balance": {
+   "at": [
+    781.7,
+    870
+   ],
+   "rimOut": 65,
+   "rimIn": 60.4,
+   "arms": 3,
+   "spring": {
+    "turns": 15,
+    "rin": 9,
+    "rout": 40,
+    "wire": 0.55
+   }
+  },
+  "escape": {
+   "at": [
+    931.7,
+    875
+   ],
+   "N": 32,
+   "module": 2.12,
+   "R": 36,
+   "teeth": "gear",
+   "spokes": 3,
+   "spokeAngle": 30,
+   "rimIn": 27,
+   "hub": 8.5,
+   "spokeW": 3.6,
+   "metal": "metal",
+   "edge": "edge",
+   "hubMetal": "polished",
+   "pallet": false
+  },
+  "crosshead": {
+   "at": [
+    988.3,
+    871.7
+   ],
+   "metal": "polished",
+   "collar": "edge",
+   "r": 7,
+   "len": 18
+  },
+  "lever": {
+   "to": [
+    992,
+    883
+   ],
+   "metal": "silver",
+   "w0": 5.4,
+   "w1": 5
+  },
+  "flywheel": {
+   "at": [
+    1085,
+    870
+   ],
+   "R": 45,
+   "knurl": 110,
+   "toothDepth": 2.2,
+   "crank": 6,
+   "rimMetal": "metal",
+   "faceMetal": "silverFace",
+   "faceEdge": "silver",
+   "hubMetal": "silver",
+   "rodMetal": "polished",
+   "rodR": 3.3
+  }
+ }
+}

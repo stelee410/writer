@@ -141,4 +141,10 @@ if(req.url==='/api/remote'){
  }));
 }return send(404,{error:'Not found'})}if(req.url==='/api/draft')return send(200,{draft:await readDraft(),ai:!!env.OPENAI_API_KEY,error:lastError});if(req.url==='/api/remote')return send(200,{url:await remoteUrl()});
 if(req.url==='/api/folder')return send(200,{dir:repo});
-if(req.url==='/api/papers'){const d=await readDraft();return send(200,{papers:await listPapers(),history:await history(d?.file),dir:repo})}const files={'/':'index.html','/porcelain-clean.png':'porcelain-clean.png','/vintage-base.png':'vintage-base.png','/vintage-lever.png':'vintage-lever.png'};if(!files[req.url])return send(404,{error:'Not found'});res.setHeader('Content-Type',req.url.endsWith('.png')?'image/png':'text/html; charset=utf-8');res.end(await readFile(path.join(root,'dist',files[req.url])))}catch(e){console.error(e.message);send(500,{error:'本地保存或提交失败，请重试'})}});server.listen(port,'127.0.0.1',()=>console.log(`Writer http://127.0.0.1:${port}`));
+if(req.url==='/api/papers'){const d=await readDraft();return send(200,{papers:await listPapers(),history:await history(d?.file),dir:repo})}// Static files: only known types, only inside dist.
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8'};
+const rel=decodeURIComponent((req.url.split('?')[0]==='/'?'/index.html':req.url.split('?')[0])).replace(/^\/+/,'');
+const file=path.resolve(root,'dist',rel),base=path.resolve(root,'dist');
+if(!file.startsWith(base+path.sep)||!types[path.extname(file)])return send(404,{error:'Not found'});
+let data;try{data=await readFile(file)}catch{return send(404,{error:'Not found'})}
+res.setHeader('Content-Type',types[path.extname(file)]);res.setHeader('Cache-Control','no-cache');res.end(data)}catch(e){console.error(e.message);send(500,{error:'本地保存或提交失败，请重试'})}});server.listen(port,'127.0.0.1',()=>console.log(`Writer http://127.0.0.1:${port}`));

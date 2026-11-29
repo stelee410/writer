@@ -1,0 +1,7 @@
+/* 旧日书房: black lacquer, brass, oxblood leather. */
+:root{--page:#e4dbd6;--hdr:#f1e9e3;--hdr-line:#b6aea6;--ftr:#e3dad5;--ftr-line:#b7aca3;--ui:#2a2421;--ui-dim:#958a83;--caret:#7b1d2a;--paper-a:#f8f2ee;--paper-b:#f5efea;--paper-c:#efe8e2;--dlg-bg:#f6efe9}
+#brand{left:35px;top:4px;font:400 30px/38px "Snell Roundhand","Apple Chancery",cursive;letter-spacing:0;color:#231f1c}
+#mv{clip-path:inset(0 round 10px)}
+#needle i{left:-1.8px;top:-28px;width:3.6px;height:38px;background:linear-gradient(90deg,#1b3d78,#2f5ea8);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);border-radius:1px}
+#needle b{left:-4.5px;top:-4.5px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3cf,#c9a35a 55%,#7c5c2c);box-shadow:0 .6px 1px rgba(0,0,0,.4)}
+#returnkey,#soundknob{transition:transform .08s,filter .08s}
