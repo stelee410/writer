@@ -25,7 +25,7 @@ hsv=cv2.cvtColor(np.clip(img,0,255).astype(np.uint8),cv2.COLOR_RGB2HSV).astype(n
 gray=lambda s:(s.max(1)-s.min(1)<28)&(s.mean(1)>120)
 # right wing: the sticker robot, the logo lettering and the badge go; plain panel fills in
 rw=rect(1366,612,1562,802)|rect(1372,548,1532,616)|rect(1350,800,1506,854)
-rowfill(f,rect(1372,548,1532,616)|rect(1350,800,1506,854),1362,1556,540,860,gray,keep=.35)
+rowfill(f,rect(1372,548,1532,616)|rect(1366,800,1506,856),1366,1556,540,860,gray,keep=.35)
 # the wing's lower panel under the robot: blend each column from just above it to just below it
 def colblend(x0,x1,y0,y1):
     a=f[y0-1,x0:x1].copy(); b=f[y1+1,x0:x1].copy()
@@ -39,7 +39,14 @@ rng=np.random.default_rng(5)
 for x in range(1320,1367): f[628:723,x]=f[627,x]
 band=f[695:723,1306:1307]
 f[695:723,1320:1342]=np.repeat(band,22,axis=1)
-colblend(1320,1367,726,806)
+# below the bezel the bar surface runs on: interpolate each row between the clean panel on
+# either side (this also takes away the badge's leftover cyan edge and the bezel's edge light)
+for y in range(723,862):
+    near_screw=727<=y<=751          # keep the screw at (1317, 738) and don't smear it sideways
+    x0=1325 if near_screw else 1319
+    lc=np.median(f[y,1296:1302] if near_screw else f[y,1313:1319],axis=0); rc=np.median(f[y,1369:1377],axis=0)
+    t=np.linspace(0,1,1368-x0)[:,None]
+    f[y,x0:1368]=lc*(1-t)+rc*t+rng.normal(0,1.0,(1368-x0,3))
 # left: mirror the cleaned right wing (and the backdrop beyond it) over the character
 src=f[:, 1335:1585][:, ::-1].copy()
 f[40:945, 0:250]=src[40:945]
