@@ -3,3 +3,4 @@ manuscripts/
 *.log
 build/
 writer-config.json
+writer-work.sqlite*

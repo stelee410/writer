@@ -1,0 +1,19 @@
+#work-open{left:1030px;top:7px;min-height:36px;padding:0 12px;border:0;border-radius:5px;background:transparent;color:var(--ui);font:400 15px/24px "PingFang SC",sans-serif;letter-spacing:.08em;cursor:pointer}
+#work-open:hover,#work-open:focus-visible{background:color-mix(in srgb,currentColor 9%,transparent)}
+#work-bubble{position:fixed;right:18px;bottom:7vh;z-index:5;max-width:min(350px,80vw)}
+#work-bubble-open{padding:10px 15px;border:1px solid #d4cdc5;border-radius:12px;box-shadow:0 4px 16px #29221918;background:#fcfaf6;color:#34312d;text-align:left;font:14px/1.5 "PingFang SC",sans-serif;cursor:pointer}
+#work-log{max-width:calc(100vw - 80px)}
+#work-log header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#work-log h3{margin:0}
+#work-switch{display:flex;align-items:center;gap:9px;min-height:44px;margin-top:12px;font-weight:600;cursor:pointer}
+#work-switch input{flex:none;width:18px;height:18px;accent-color:#574737}
+#work-status{margin:10px 0;color:#554c42}
+#work-entries{padding:0;list-style:none;overflow-wrap:anywhere}
+#work-entries li{padding:14px 0;border-top:1px solid #d7d1c9}
+#work-entries li strong,#work-entries li span{display:block}
+#work-entries li span{font-size:12px;color:#625c55}
+#work-entries li p,#work-entries li blockquote{white-space:pre-wrap}
+#work-entries details{margin-top:4px}
+#work-entries summary{cursor:pointer}
+#work-entries blockquote{margin:6px 0;padding-left:12px;border-left:2px solid #baad9f}
+#work-entries button{margin:8px 6px 0 0}

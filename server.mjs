@@ -1,4 +1,6 @@
 import http from 'node:http';
+import {WorkMode} from './work-mode.mjs';
+import {pmrClient, workModel} from './work-pmr.mjs';
 import {readFile,writeFile,mkdir,rename,access,cp,rm,readdir,stat} from 'node:fs/promises';
 import os from 'node:os';
 import {execFile} from 'node:child_process';
@@ -14,6 +16,12 @@ const envPath=process.env.WRITER_AI_ENV||'/Users/stelee/dev/linkyun.co/linkyun-a
 let env={};try{for(const line of (await readFile(envPath,'utf8')).split('\n')){const m=line.match(/^\s*(?:export )?([\w]+)\s*=\s*(.*)\s*$/);if(m)env[m[1]]=m[2].replace(/^['"]|['"]$/g,'')}}catch{}env={...env,...process.env};
 await mkdir(repo,{recursive:true});const git=(...args)=>run('git',args,{cwd:repo});await git('init');
 // Network git calls never prompt and never hang: a missing credential is reported, not waited on.
+const work = new WorkMode({file:path.join(path.dirname(defaultRepo),'writer-work.sqlite'),pmr:pmrClient(env),model:workModel(env)});
+function runWork() {
+ work.tick().catch(e=>console.error('Writer PMR:',e.message));
+ work.pollHistory().catch(e=>console.error('Writer PMR history:',e.message));
+}
+setInterval(runWork,1000).unref();
 const gitNet=(...args)=>run('git',args,{cwd:repo,timeout:30000,env:{...process.env,GIT_TERMINAL_PROMPT:'0',GIT_SSH_COMMAND:'ssh -o BatchMode=yes -o ConnectTimeout=10'}});
 async function remoteUrl(){try{return (await git('remote','get-url','origin')).stdout.trim()}catch{return ''}}
 async function push(){
@@ -55,6 +63,7 @@ async function writeDraft(text,theme,file){
  }else if(file){await rm(path.join(repo,file),{force:true});file=null}
  await writeFile(path.join(repo,'draft.tmp'),JSON.stringify({v2:true,text,theme,file}));
  await rename(path.join(repo,'draft.tmp'),path.join(repo,'draft.json'));
+ return file;
 }
 async function listPapers(){
  const current=(await readDraft())?.file;
@@ -97,10 +106,21 @@ const server=http.createServer(async(req,res)=>{const send=(status,data)=>{res.w
  await serialize(async()=>{
   const old=await readDraft();
   if(old&&!old.legacy&&old.text===d.text&&old.theme===d.theme)return;
-  await writeDraft(d.text,d.theme,old?.file||null);
+  const file=await writeDraft(d.text,d.theme,old?.file||null);
+  work.capture(repo,old?.file,file,old?.text||'',d.text);
   schedule();
  });
  return send(200,{saved:true});
+}
+if(req.url==='/api/work') {
+ const d=JSON.parse(body);
+ if(typeof d.enabled!=='boolean')return send(400,{error:'需要指定工作模式'});
+ return send(200,await serialize(()=>{work.toggle(d.enabled);return work.status()}));
+}
+if(req.url==='/api/work/decision') {
+ const d=JSON.parse(body);
+ try { work.decide(d.seq,d.action);return send(200,work.status()); }
+ catch(e){return send(400,{error:e.message});}
 }
 // Open another sheet from the folder; the current one is already saved in its own file.
 if(req.url==='/api/open'){
@@ -136,6 +156,7 @@ if(req.url==='/api/delete'){
  return send(200,await serialize(async()=>{
   const d=await readDraft();
   await rm(path.join(repo,file),{force:true});
+  work.forget(repo,file);
   const current=d?.file===file;
   if(current)await writeDraft('',d?.theme,null);
   const sealed=await commit('删除《'+file.replace(/\.md$/,'')+'》');
@@ -167,6 +188,9 @@ if(req.url==='/api/remote'){
   return {url,...sent,message:sent.pushed?'已连接，稿件已推送':sent.pushError||'已保存，第一次存档后开始推送'};
  }));
 }return send(404,{error:'Not found'})}if(req.url==='/api/draft')return send(200,{draft:await readDraft(),ai:!!env.OPENAI_API_KEY,error:lastError});if(req.url==='/api/remote')return send(200,{url:await remoteUrl()});
+const endpoint=new URL(req.url,'http://localhost');
+if(endpoint.pathname==='/api/work')return send(200,work.status(Number(endpoint.searchParams.get('since') ?? -1)));
+if(endpoint.pathname==='/api/work/history')return send(200,{entries:work.history(Number(endpoint.searchParams.get('before')))});
 if(req.url==='/api/folder')return send(200,{dir:repo});
 if(req.url==='/api/papers'){const d=await readDraft();return send(200,{papers:await listPapers(),history:await history(d?.file),dir:repo})}// Decals: artwork the user supplies for a theme's decal slots, kept beside the manuscripts
 // (never inside the app), e.g. ~/Library/Application Support/Writer/decals/cyber/left.png

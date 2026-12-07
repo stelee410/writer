@@ -90,6 +90,7 @@ dialog .decal-list button{min-height:28px;padding:0 10px;border:1px solid rgba(0
 #themes button{flex:1;padding:10px 12px;border:1px solid rgba(0,0,0,.14);border-radius:10px;background:#fbfaf8;font:inherit;letter-spacing:.12em;color:#262524;cursor:pointer}
 #themes button[aria-pressed=true]{border-color:var(--caret);box-shadow:0 0 0 2px color-mix(in srgb,var(--caret) 30%,transparent)}
 </style>
+<link rel="stylesheet" href="./work.css">
 <link id="theme-css" rel="stylesheet" href="">
 </head>
 <body class="loading">
@@ -100,6 +101,7 @@ dialog .decal-list button{min-height:28px;padding:0 10px;border:1px solid rgba(0
   <div id="bar" class="abs hide"></div>
   <div id="doc" class="abs hide"></div>
   <div id="saved" class="abs hide">已保存</div>
+  <button id="work-open" type="button" class="abs hide" hidden>工作记录</button>
   <div id="m1" class="abs menu hide">文稿</div>
   <div id="m2" class="abs menu hide">专注</div>
   <div id="m3" class="abs menu hide">导出</div>
@@ -112,6 +114,16 @@ dialog .decal-list button{min-height:28px;padding:0 10px;border:1px solid rgba(0
   <div id="zoom" class="abs hide">100%</div>
 </div>
 <div id="toast" role="status"></div>
+<aside id="work-bubble" hidden><button type="button" id="work-bubble-open" aria-label="打开工作记录"><span id="work-bubble-text" role="status" aria-atomic="true"></span></button></aside>
+<dialog id="work-log" aria-labelledby="work-heading">
+  <header><h3 id="work-heading">工作记录</h3><button type="button" class="act" id="work-close">返回写作</button></header>
+  <label id="work-switch"><input type="checkbox" id="work-enabled">心流工作模式</label>
+  <p>停笔后，AI 将明确的工作记入 PMR。默认归入个人组，归属明确时记入相应项目组。</p>
+  <p id="work-status"></p>
+  <button type="button" class="act" id="work-refresh" hidden>查看最新记录</button>
+  <ol id="work-entries" aria-label="PMR 处理记录"></ol>
+  <button type="button" class="act" id="work-more" hidden>更早的记录</button>
+</dialog>
 <dialog id="papers">
   <h3>文稿</h3><p class="dir" id="papers-dir"></p>
   <ul id="paper-list"></ul>

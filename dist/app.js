@@ -1,6 +1,7 @@
 // Writer core: typing, the moving sheet, storage and menus. It knows nothing about any
 // particular machine — layout, artwork, controls and the mechanism come from a theme pack
 // in themes/<id>/ (theme.json + theme.css + assets).
+import {setupWorkMode} from './work-ui.js';
 import {buildMechanism} from './mechanism.js';
 import {sound, setVolume, unlock} from './sound.js';
 
@@ -546,6 +547,7 @@ else if (initialText == null) initialText = localStorage.getItem(STORE) ?? SAMPL
 if (SERVER && initialText == null) notify('本地服务没有响应，稿件暂存在这台电脑的浏览器里');
 loadText(initialText);
 ready = true;
+if (SERVER) setupWorkMode({post,flush,editor:input});
 const REF = Q.has('ref');
 if (REF) { pos.x = 0; pos.y = 0; if (TX.refCaret) Object.assign(caret.style, {left: px(TX.refCaret[0]), top: px(TX.refCaret[1])}); }
 fit();
