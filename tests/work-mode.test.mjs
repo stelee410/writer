@@ -95,3 +95,25 @@ test('ambiguous follow-up remains local until confirmed as personal',async t => 
   work.decide(row.seq,'personal');await work.tick();
   assert.equal(writes.length,1);assert.equal(writes[0].team_id,0);
 });
+
+test('links results by passage number, keeps valid siblings and finishes a malformed batch once',async t => {
+  const source='我会在周五核对导出列。';
+  const {work,writes}=fixture(t,async () => [
+    {kind:'new',passageId:2,title:'核对导出列',source:'我将在周五检查导出的列。'},
+    {kind:'new',passageId:99,title:'来源不明'},
+    null
+  ]);
+  work.toggle(true);work.capture('r',null,'a.md','','手记\n'+source);
+  await work.tick();await work.tick();await work.tick();
+  assert.equal(work.status().pending,0);
+  assert.equal(work.status().error,undefined);
+  assert.equal(writes.length,1);assert.ok(writes[0].description.startsWith(source+'\n'));
+  const records=work.history();
+  assert.equal(records.length,2);
+  assert.equal(records.find(r=>r.state==='done').source,source);
+  const review=records.find(r=>r.state==='review');
+  assert.equal(review.kind,'unlinked');
+  assert.throws(()=>work.decide(review.seq,'personal'));
+  work.decide(review.seq,'dismiss');
+  assert.equal(work.status().review,0);
+});

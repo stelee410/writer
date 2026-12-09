@@ -64,10 +64,10 @@ export function setupWorkMode({post,flush,editor}) {
     li.append(element('span',[date,stateLabel(rec),rec.teamName,rec.caseId ? number(rec.caseId) : ''].filter(Boolean).join(' · ')),
       element('strong',rec.title),element('p',rec.message));
     const source = document.createElement('details');
-    source.append(element('summary','原文 · '+rec.file),element('blockquote',rec.source));
+    source.append(element('summary',(rec.kind === 'unlinked' ? '本次改动 · ' : '原文 · ')+rec.file),element('blockquote',rec.source));
     li.append(source);
     if (rec.detail) li.append(element('p',rec.detail));
-    if (rec.state === 'review') actionButton(li,'作为个人事项新建',rec.seq,'personal');
+    if (rec.state === 'review' && rec.kind !== 'unlinked') actionButton(li,'作为个人事项新建',rec.seq,'personal');
     if (rec.state === 'failed') actionButton(li,'重试写入',rec.seq,'retry');
     if (rec.state === 'uncertain') actionButton(li,'核对 PMR 回执',rec.seq,'check');
     if (['review','uncertain','failed'].includes(rec.state)) actionButton(li,'收起',rec.seq,'dismiss');

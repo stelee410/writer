@@ -105,7 +105,7 @@ export class WorkMode {
     if (!row) throw Error('整理记录不存在');
     if (action === 'dismiss' && ['review','uncertain','failed'].includes(row.state))
       this.run("UPDATE entries SET state='skipped',detail='已收起' WHERE seq=?",seq);
-    else if (action === 'personal' && row.state === 'review' && this.enabled)
+    else if (action === 'personal' && row.state === 'review' && row.kind !== 'unlinked' && this.enabled)
       this.run("UPDATE entries SET kind='new',team=0,teamName='个人',caseId=0,state='ready',detail='' WHERE seq=?",seq);
     else if (action === 'retry' && row.state === 'failed' && this.enabled)
       this.run("UPDATE entries SET state='ready',detail='' WHERE seq=?",seq);
@@ -145,9 +145,20 @@ export class WorkMode {
     if (this.generation !== generation || this.one('SELECT due FROM sheets WHERE id=?',sheet.id)?.due !== sheet.due ||
       this.one('SELECT draft FROM sheets WHERE id=?',sheet.id)?.draft !== sheet.draft) return;
     this.atomic(() => {
-      for (const a of actions) {
-        if (!['new','follow','review'].includes(a?.kind) || ![a.source,a.title,a.message].every(s => typeof s === 'string' && s.trim()) ||
-          !edit.passages.join('\n').includes(a.source.trim())) throw Error('AI 返回了无法对应原文的记录，将重新整理');
+      let unlinked = false;
+      for (const candidate of actions) {
+        const passageId = candidate?.passageId;
+        const quote = typeof candidate?.source === 'string' ? candidate.source.trim() : '';
+        const passage = Number.isSafeInteger(passageId) ? edit.passages[passageId-1] : undefined;
+        // The model selects a passage. Only text retrieved from the manuscript is used as evidence.
+        const source = passage || (passageId == null && quote && edit.passages.some(p => p.includes(quote)) ? quote : '');
+        if (!source || !['new','follow','review'].includes(candidate?.kind) ||
+          typeof candidate.title !== 'string' || !candidate.title.trim()) {
+          unlinked = true;
+          continue;
+        }
+        const a = {...candidate,source};
+
         if (sheet.base.includes(a.source.trim())) continue;
         const team = targetTeam(a,teams,heading);
         let kind = a.kind, caseId = 0;
@@ -161,8 +172,14 @@ export class WorkMode {
         const name = teamId ? teams.find(t => t.id === teamId)?.name || item?.team_name || '项目组' : '个人';
         const token = fingerprint(sheet.id,a.source.trim(),a.title.trim());
         this.run(`INSERT OR IGNORE INTO entries(token,sheet,file,kind,source,title,message,team,teamName,caseId,state,created)
-          VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,token,sheet.id,sheet.file,kind,a.source.trim(),a.title.slice(0,200),a.source.includes(a.message.trim()) ? a.message.trim() : a.source.trim(),
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,token,sheet.id,sheet.file,kind,a.source.trim(),a.title.slice(0,200),source,
           teamId,name,caseId,kind === 'review' ? 'review' : 'ready',Date.now());
+      }
+      if (unlinked) {
+        const excerpt = edit.passages.join('\n');
+        this.run(`INSERT OR IGNORE INTO entries(token,sheet,file,kind,source,title,message,team,teamName,caseId,state,created)
+          VALUES(?,?,?,'unlinked',?,'有一部分改动需要回看','AI 未能定位事项对应的段落。可展开本次改动，补充或改写需要跟进的内容。',0,'',0,'review',?)`,
+          fingerprint(sheet.id,'unlinked',excerpt),sheet.id,sheet.file,excerpt,Date.now());
       }
       const complete = edit.next === sheet.draft;
       this.run("UPDATE sheets SET base=?,draft=?,due=?,error='' WHERE id=?",complete ? '' : edit.next,complete ? '' : sheet.draft,complete ? null : Date.now(),sheet.id);
